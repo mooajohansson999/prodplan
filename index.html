@@ -202,6 +202,28 @@
   .tm-detalj-innehall > div:first-child { flex: 3 1 420px; min-width: 0; } .tm-detalj-innehall > div:last-child { flex: 2 1 260px; min-width: 0; }
   .tm-stang { min-height: 32px; padding: 4px 12px; border: 1px solid #d6d6d6; background: #fff; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 600; color: #444; cursor: pointer; }
   .tm-veckoknapp { min-height: 34px; }
+  header .main-nav { margin-right: auto; }
+  .sv-nuknapp { color: #9a3412; font-weight: 600; }
+  .sv-tabell th { background: #fff; border-bottom: 1px solid #f0eeea; text-transform: none; letter-spacing: 0; }
+  @media (max-width: 760px) {
+    header { height: auto; padding: 8px 12px; flex-wrap: wrap; row-gap: 8px; }
+    header .main-nav { order: 3; width: 100%; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+    header .main-nav-tab { padding: 8px 4px; font-size: 13px; min-height: 40px; text-align: center; }
+    .nav-lang { display: none; }
+    .logo-text { display: none; }
+    .header-right { order: 2; margin-left: auto; gap: 8px !important; }
+    .header-right > div { font-size: 11px !important; }
+    .sp-legend { grid-template-columns: 1fr 1fr; }
+    .filter-bar { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 12px; }
+    .filter-bar > div, .filter-bar > .filter-group { width: 100%; flex-wrap: wrap; }
+    .filter-group { flex-wrap: wrap; row-gap: 6px; }
+    .filter-pills { flex-wrap: wrap; }
+    .filter-pill { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+    .sp-input, .sp-date { min-height: 40px; font-size: 16px; flex: 1 1 130px; min-width: 0; }
+    .month-bar .filter-group { flex-wrap: nowrap; }
+    .month-bar select { min-height: 40px; font-size: 15px; flex: 1; min-width: 0; }
+    .month-bar .nav-btn { min-width: 40px; min-height: 40px; }
+  }
   /* Säljarvyn */
   #svApp { display: flex; flex-direction: column; gap: 14px; }
   #svApp [hidden] { display: none !important; }
@@ -299,12 +321,12 @@
 <header>
   <div class="logo" style="display:flex;align-items:center;">
     <div class="logo-icon">V</div><span class="logo-text">VIASALES</span>
-    <div class="main-nav" id="mainNav">
+  </div>
+  <div class="main-nav" id="mainNav">
       <button class="main-nav-tab active" onclick="switchPage('overview')">📊 Översikt</button>
-      <button class="main-nav-tab" onclick="switchPage('daily')">📅 Daglig uppföljning</button>
+      <button class="main-nav-tab" onclick="switchPage('daily')">📅 Daglig<span class="nav-lang"> uppföljning</span></button>
       <button class="main-nav-tab" onclick="switchPage('seller')">👤 Säljare</button>
       <button class="main-nav-tab" id="navTeam" onclick="switchPage('team')" hidden>👥 Team</button>
-    </div>
   </div>
   <div class="header-right" style="display:flex;align-items:center;gap:12px"><div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#666;"><svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg><span id="lastSynced">Senast synkad: —</span></div><button type="button" class="pp-lasknapp" onclick="ppLas()" title="Lås prodplanen på den här enheten">Lås</button></div>
 </header>
@@ -371,7 +393,7 @@
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div class="filter-group"><span class="filter-label">Visa:</span><div class="filter-pills" id="spGroupFilter"><button class="filter-pill active" onclick="spSetGroup('alla',this)">Alla</button><button class="filter-pill" onclick="spSetGroup('d2d',this)">D2D</button><button class="filter-pill" onclick="spSetGroup('tm',this)">TM</button></div></div></div>
       <div id="spProjRow" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;"><div class="filter-group"><span class="filter-label">Projekt:</span><div class="project-selector" id="spProjectSelector"></div></div></div>
       <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
-        <div class="filter-group"><span class="filter-label">Säljare:</span><input id="spSearch" class="sp-input" type="search" placeholder="Sök på namn" oninput="renderSellerPage()"></div><div class="filter-group"><span class="filter-label">Datum:</span><input id="spFrom" class="sp-date" type="date" onchange="renderSellerPage()" aria-label="Från datum"><span style="color:#999;">–</span><input id="spTo" class="sp-date" type="date" onchange="renderSellerPage()" aria-label="Till datum"><button class="btn" id="spDateReset" style="display:none;font-size:11px;padding:4px 10px;" onclick="spResetDates()">Hela månaden</button></div><div class="filter-group"><span class="filter-label">Period:</span><div class="filter-pills sv-veckor" id="svVeckor"></div></div>
+        <div class="filter-group"><span class="filter-label">Säljare:</span><input id="spSearch" class="sp-input" type="search" placeholder="Sök på namn" oninput="renderSellerPage()"></div><div class="filter-group"><span class="filter-label">Datum:</span><input id="spFrom" class="sp-date" type="date" onchange="svDatumAndrat(this)" aria-label="Från datum"><span style="color:#999;">–</span><input id="spTo" class="sp-date" type="date" onchange="svDatumAndrat(this)" aria-label="Till datum"><button class="btn" id="spDateReset" style="display:none;font-size:11px;padding:4px 10px;" onclick="spResetDates()">Hela månaden</button></div><div class="filter-group"><span class="filter-label">Period:</span><div class="filter-pills sv-veckor" id="svVeckor"></div></div>
       </div>
     </div>
     <div class="filter-bar month-bar" style="border-top:none;"><div class="filter-group"><button class="nav-btn" onclick="changeMonth(-1)">◀</button><select id="monthSel3" onchange="syncMonthFrom(this);renderCurrent()"><option value="0">Januari</option><option value="1">Februari</option><option value="2">Mars</option><option value="3">April</option><option value="4">Maj</option><option value="5">Juni</option><option value="6">Juli</option><option value="7">Augusti</option><option value="8">September</option><option value="9">Oktober</option><option value="10">November</option><option value="11">December</option></select><select id="yearSel3" onchange="syncYearFrom(this);renderCurrent()"><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option></select><button class="nav-btn" onclick="changeMonth(1)">▶</button></div></div>
@@ -792,16 +814,27 @@ function spTable(cols,rows,total,sortable,o){o=o||{};
 /* === SÄLJARVYN ===
    Projekt först med säljarna under. Kolumnerna sorteras med klick (största först, sedan minsta först),
    raderna fälls ut med kategorier, trappsteg, effektivitet och mest sålda, och på telefonen blir raderna kort.
+   Telia Mobil och Telia FMC visas som ett projekt: säljare växlar mellan dem, så måluppfyllnaden räknas på alla
+   timmar mot allt som sålts i båda. Lön, prognos och trappsteg räknas fortfarande per projekt och summeras.
    Beräkningarna (mål, prognos, trappsteg, effektivitet, lön) är desamma som tidigare. */
-var svOpen=null,svSort='uppf',svDir=-1,svFler={},svDolj=(function(){try{return localStorage.getItem('prodplan_dolj_oversikt')==='1'}catch(e){return false}})();
+var svOpen=null,svSort='prod',svDir=-1,svFler={},svMeddelande='';
+var SV_IHOP=[{namn:'Telia Mobil + FMC',delar:['Telia Mobil','Telia FMC']}];
+function svSattManad(y,m){['monthSel','monthSel2','monthSel3'].forEach(function(i){var e=document.getElementById(i);if(e)e.value=m});['yearSel','yearSel2','yearSel3'].forEach(function(i){var e=document.getElementById(i);if(e)e.value=y})}
+function svNuMk(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function svNuvarande(){var d=new Date();svSattManad(d.getFullYear(),d.getMonth());svOpen=null;renderCurrent()}
+function svForegaende(){svOpen=null;changeMonth(-1)}
+/* Ett datum i en annan månad byter månad: perioden ligger alltid inom en månad */
+function svDatumAndrat(el){var v=el.value,mk=spMonthKey();if(!v||v.slice(0,7)===mk){renderSellerPage();return}
+  var vm=v.slice(0,7),fe=document.getElementById('spFrom'),te=document.getElementById('spTo'),annan=el===fe?te:fe;
+  if(annan.value&&annan.value.slice(0,7)!==vm){annan.value='';svMeddelande='Perioden kan bara ligga inom en månad, så datumen gäller nu '+MONTHS_SV[+vm.slice(5,7)-1].toLowerCase()+' '+vm.slice(0,4)+'.'}
+  svSattManad(+vm.slice(0,4),+vm.slice(5,7)-1);spMonthShown=vm;svOpen=null;renderCurrent()}
 var SV_ACC={red:'#e06456',yellow:'#e0a800',green:'#3a9d5d',darkgreen:'#1f6f3e'},SV_BG={red:'#fde4e1',yellow:'#fdf3d6',green:'#e1f4e8',darkgreen:'#1f6f3e'},SV_FG={red:'#8f2a1f',yellow:'#6b4a07',green:'#1c5f34',darkgreen:'#ffffff'};
 function svSortera(k){if(svSort===k)svDir=-svDir;else{svSort=k;svDir=k==='namn'?1:-1}renderSellerPage()}
 function svSortVal(v){svSort=v;svDir=v==='namn'?1:-1;renderSellerPage()}
 function svRiktning(){svDir=-svDir;renderSellerPage()}
 function svOppna(k){svOpen=svOpen===k?null:k;renderSellerPage()}
 function svFlerVaxla(p){svFler[p]=!svFler[p];renderSellerPage()}
-function svDoljVaxla(){svDolj=!svDolj;try{localStorage.setItem('prodplan_dolj_oversikt',svDolj?'1':'0')}catch(e){}renderSellerPage()}
-function svVecka(f,t){document.getElementById('spFrom').value=f;document.getElementById('spTo').value=t;svOpen=null;renderSellerPage()}
+function svStegText(a){if(a.stegInfo)return a.stegInfo[1]+'/'+a.stegInfo[2];if(a.stegDelar&&a.stegDelar.length)return a.stegDelar.map(function(x){return x[0]+' '+x[1][1]+'/'+x[1][2]}).join(' · ');return'—'}
 function svFarg(r){var l=r==null?null:spLvl(r);return l?{acc:SV_ACC[l],bg:SV_BG[l],fg:SV_FG[l]}:{acc:'#d6d6d6',bg:'#f0f0ee',fg:'#555555'}}
 function svStapel(r){return(r==null?0:Math.min(r*100,150)/150*100).toFixed(1)+'%'}
 function svProcent(r){return r==null?'–':Math.round(r*100)+' %'}
@@ -810,29 +843,26 @@ function renderSellerPage(){
   var ms=document.getElementById('monthSel3'),ys=document.getElementById('yearSel3');if(ms)ms.value=getMonth();if(ys)ys.value=getYear();
   var mk=spMonthKey();ppSakerManad(mk);var fe=document.getElementById('spFrom'),te=document.getElementById('spTo'),mFirst=mk+'-01',mLast=mk+'-'+String(new Date(getYear(),getMonth()+1,0).getDate()).padStart(2,'0');
   if(spMonthShown!==mk){spMonthShown=mk;fe.value='';te.value='';svOpen=null}
-  fe.min=te.min=mFirst;fe.max=te.max=mLast;
+  fe.removeAttribute('min');te.removeAttribute('min');fe.removeAttribute('max');te.removeAttribute('max');
   var dFrom=fe.value||mFirst,dTo=te.value||mLast;if(dFrom>dTo){var dT=dFrom;dFrom=dTo;dTo=dT}
   var filtered=!!(fe.value||te.value),rb=document.getElementById('spDateReset');if(rb)rb.style.display='none';
   var D=spData(),app=document.getElementById('svApp'),sub=document.getElementById('spSub'),vk=document.getElementById('svVeckor');
-  if(!D){spChips([]);vk.innerHTML='';sub.textContent='';
+  var nu=svNuMk();vk.innerHTML='<button type="button" class="filter-pill'+(filtered?'':' active')+'" aria-pressed="'+!filtered+'" onclick="spResetDates()">Hela månaden</button><button type="button" class="filter-pill" onclick="svForegaende()">‹ Föregående månad</button>'+(mk!==nu?'<button type="button" class="filter-pill sv-nuknapp" onclick="svNuvarande()">Återgå till nuvarande månad</button>':'');
+  if(!D){spChips([]);sub.textContent='';
     app.innerHTML='<div class="sp-empty">'+(ppHamtar[mk]?'Hämtar '+MONTHS_SV[getMonth()].toLowerCase()+' '+getYear()+'…':'Ingen säljardata för '+MONTHS_SV[getMonth()]+' '+getYear()+'.')+'</div>';return}
   var rows=D.rows,meta=D.meta,names=[...new Set(rows.map(function(r){return r.projekt}))];
   var ord=function(n){var id=spMapProject(n),i=id?ALL_PROJECTS.indexOf(id):-1;return i<0?999:i};
   names.sort(function(a,b){return ord(a)-ord(b)||a.localeCompare(b,'sv')});
   if(spGroup!=='alla')names=names.filter(function(n){return spGroupOf(n,rows)===spGroup});
-  if(!names.length){spChips([]);vk.innerHTML='';sub.textContent='';
+  if(!names.length){spChips([]);sub.textContent='';
     app.innerHTML='<div class="sp-empty">Inga '+(spGroup==='tm'?'TM':'D2D')+'-projekt med data för '+MONTHS_SV[getMonth()]+' '+getYear()+'.</div>';return}
-  if(spSelected){[...spSelected].forEach(function(p){if(names.indexOf(p)<0)spSelected.delete(p)});if(!spSelected.size)spSelected=null}
-  spChips(names);
-  var sel=spSelected?names.filter(function(n){return spSelected.has(n)}):names,rsM=rows.filter(function(r){return sel.indexOf(r.projekt)>=0}),rs=rsM.filter(function(r){return r.datum>=dFrom&&r.datum<=dTo});
-  /* Veckorna i månaden, till och med senaste dagen med data */
-  var mSista=rows.reduce(function(a,r){return r.datum>a?r.datum:a},'')||mLast;if(mSista>mLast)mSista=mLast;
-  var veckor=[],mon=tmMandag(mFirst);while(mon<=mSista){var va=mon<mFirst?mFirst:mon,vb=tmPlus(mon,6)>mSista?mSista:tmPlus(mon,6),x=va,vardag=false;
-    while(x<=vb){var wd=new Date(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10)).getDay();if(wd>=1&&wd<=5)vardag=true;x=tmPlus(x,1)}
-    if(vardag)veckor.push({nr:tmVeckonr(mon),fran:va,till:vb});mon=tmPlus(mon,7)}
-  var vecka=veckor.filter(function(v){return filtered&&v.fran===dFrom&&v.till===dTo})[0];
-  vk.innerHTML='<button type="button" class="filter-pill'+(filtered?'':' active')+'" aria-pressed="'+!filtered+'" onclick="spResetDates()">Hela månaden</button>'
-    +veckor.map(function(v){var on=vecka===v;return'<button type="button" class="filter-pill'+(on?' active':'')+'" aria-pressed="'+on+'" onclick="svVecka(\''+v.fran+'\',\''+v.till+'\')">V'+v.nr+' '+(+v.fran.slice(8,10))+'–'+spDay(v.till)+'</button>'}).join('');
+  /* Projekt som visas ihop (Mobil och FMC): visningsnamn och vilka projekt de består av */
+  var visa=[],bestar={};names.forEach(function(n){var g=SV_IHOP.filter(function(x){return x.delar.indexOf(n)>=0&&x.delar.filter(function(d){return names.indexOf(d)>=0}).length>1})[0],v=g?g.namn:n;
+    if(!bestar[v]){bestar[v]=[];visa.push(v)}bestar[v].push(n)});
+  if(spSelected){[...spSelected].forEach(function(p){if(visa.indexOf(p)<0)spSelected.delete(p)});if(!spSelected.size)spSelected=null}
+  spChips(visa);
+  var valdaVisa=spSelected?visa.filter(function(n){return spSelected.has(n)}):visa,sel=[];valdaVisa.forEach(function(v){bestar[v].forEach(function(n){sel.push(n)})});
+  var rsM=rows.filter(function(r){return sel.indexOf(r.projekt)>=0}),rs=rsM.filter(function(r){return r.datum>=dFrom&&r.datum<=dTo});
   var lastDate=rs.reduce(function(a,r){return r.datum>a?r.datum:a},''),info={};sel.forEach(function(n){info[n]=spProjInfo(n,lastDate,rs,dFrom,dTo)});
   /* Löneprognosen, trappsteget och månadsmålet gäller alltid hela månaden, oavsett period */
   var lastM=rsM.reduce(function(a,r){return r.datum>a?r.datum:a},''),infoM={},PM={};sel.forEach(function(n){infoM[n]=filtered?spProjInfo(n,lastM,rsM,mFirst,mLast):info[n]});
@@ -847,7 +877,22 @@ function renderSellerPage(){
     var pm=PM[a.projekt+'|'+a.id];a.prognos=pm&&pm.dagar>0?(pm.lon/pm.dagar)*(pm.dagar+infoM[a.projekt].kvar):(pm&&pm.lon>0?pm.lon:null);if(utanLon.has(a.projekt)){a.lon=null;a.prognos=null}
     a.effektiv=a.inl>0&&a.samtal>0?(a.vant+a.samt)/a.inl:null;a.hitrate=a.samtal>0?a.hit_w/a.samtal:null;a.samtalEx=a.samtal>0?a.samtal-a.telsvar:null;a.snittSamtal=a.samtal>0?a.snitt_w/a.samtal:null;
     var st=((meta.steg||{})[a.projekt]||{})[String(a.id)];a.stegInfo=st||null;a.stegNr=st?st[1]:null;a.key=a.projekt+'|'+a.id;return a};
-  var S=Object.values(A).map(function(a){return calc(a,info[a.projekt])});
+  var S0=Object.values(A).map(function(a){return calc(a,info[a.projekt])}),S=[],IHOP={};
+  /* Ihopslagna projekt: målsnitt viktat efter målfilen, säljarens mål = målsnittet × alla timmar i projekten */
+  valdaVisa.forEach(function(v){var del=bestar[v];if(del.length<2)return;var ids=del.map(spMapProject).filter(Boolean),pDays=new Set();
+    for(var dd=dFrom;dd<=dTo;dd=tmPlus(dd,1))pDays.add(dd);
+    IHOP[v]={perHour:del.every(function(n){return info[n].perHour}),goalSnitt:ids.length===del.length?goalSnitt(ids,pDays):0,hittills:Math.max.apply(null,del.map(function(n){return info[n].hittills}))}});
+  var perId={};S0.forEach(function(a){var v=visa.filter(function(x){return bestar[x].indexOf(a.projekt)>=0})[0];if(!IHOP[v]){S.push(a);return}
+    var k=v+'|'+a.id;(perId[k]=perId[k]||{v:v,delar:[]}).delar.push(a)});
+  Object.keys(perId).forEach(function(k){var x=perId[k],I=IHOP[x.v],ord=(SV_IHOP.filter(function(g){return g.namn===x.v})[0]||{delar:[]}).delar,d=x.delar.sort(function(a,b){return ord.indexOf(a.projekt)-ord.indexOf(b.projekt)}),m={projekt:x.v,id:d[0].id,namn:d[0].namn,delar:d,kat:{},key:k,dates:{}};
+    F.forEach(function(f){m[f]=d.reduce(function(s2,a){return s2+(f==='lon'?(a.lon||0):(a[f]||0))},0)});
+    d.forEach(function(a){Object.keys(a.dates).forEach(function(dt){m.dates[dt]=1});Object.keys(a.kat).forEach(function(c){m.kat[c]=(m.kat[c]||0)+a.kat[c]});
+      var p=PR[k]||(PR[k]={}),pa=PR[a.key]||{};Object.keys(pa).forEach(function(n){p[n]=(p[n]||0)+pa[n]})});
+    var u=I.perHour?m.inl:m.md;m.dagar=Object.keys(m.dates).length;m.perHour=I.perHour;m.hittills=I.hittills;m.narvaro=I.hittills>0?m.dagar/I.hittills:null;
+    m.snitt=u>0?m.prod/u:null;m.mal=I.goalSnitt>0?I.goalSnitt*u:null;m.uppf=m.mal>0?m.prod/m.mal:null;m.enh=u||0;
+    m.lon=d.some(function(a){return a.lon!=null})?d.reduce(function(s2,a){return s2+(a.lon||0)},0):null;m.prognos=d.some(function(a){return a.prognos!=null})?d.reduce(function(s2,a){return s2+(a.prognos||0)},0):null;
+    m.effektiv=m.inl>0&&m.samtal>0?(m.vant+m.samt)/m.inl:null;m.hitrate=m.samtal>0?m.hit_w/m.samtal:null;m.samtalEx=m.samtal>0?m.samtal-m.telsvar:null;m.snittSamtal=m.samtal>0?m.snitt_w/m.samtal:null;
+    m.stegDelar=d.filter(function(a){return a.stegInfo}).map(function(a){return[a.projekt.replace(/^Telia /,''),a.stegInfo]});m.stegInfo=null;m.stegNr=m.stegDelar.length?m.stegDelar[0][1][1]:null;S.push(m)});
   /* Totalen i alla projekt (även de som inte visas) för säljare som har sålt i flera projekt under perioden */
   var TOT={};rows.forEach(function(r){if(r.datum<dFrom||r.datum>dTo)return;var x=TOT[r.id]||(TOT[r.id]={lon:0,prod:0,projs:{}});x.prod+=r.prod||0;x.projs[r.projekt]=1;if(!utanLon.has(r.projekt))x.lon+=r.lon||0});
   var V=q?S.filter(function(a){return a.namn.toLowerCase().indexOf(q)>=0}):S;
@@ -856,51 +901,41 @@ function renderSellerPage(){
   var sortera=function(list){return list.slice().sort(function(x,y){var a=sortKey(x),b=sortKey(y);if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return-1;return(typeof a==='string'?a.localeCompare(b,'sv'):a-b)*svDir})};
   var enhet=function(I){return I.perHour?'per timme':'per mansdag'};
   /* Månadsmålet per projekt */
-  var MM={};sel.forEach(function(n){var I=infoM[n],u=rsM.filter(function(r){return r.projekt===n}).reduce(function(s,r){return s+(r.prod||0)},0),g=I.periodGoal>0?I.periodGoal:null,k=g?Math.max(0,g-u):null;
-    MM[n]={mal:g,utfall:u,uppf:g?u/g:null,kvar:k,perDag:k!=null&&I.kvar>0?k/I.kvar:null,antal:new Set(rsM.filter(function(r){return r.projekt===n}).map(function(r){return r.id})).size}});
+  var MM={};valdaVisa.forEach(function(v){var del=bestar[v],u=rsM.filter(function(r){return del.indexOf(r.projekt)>=0}).reduce(function(s,r){return s+(r.prod||0)},0),g=del.reduce(function(s,n){return s+(infoM[n].periodGoal||0)},0)||null;MM[v]={mal:g,utfall:u,uppf:g?u/g:null}});
   var malText=function(n){var m=MM[n];return m.uppf!=null?svProcent(m.uppf)+' av månadsmålet':'Inget mål för månaden'};
-  var allH=sel.every(function(n){return info[n].perHour}),allM=sel.every(function(n){return !info[n].perHour});
-  var tP=sum(V,'prod'),tMal=sum(V,'mal'),tU=allH?sum(V,'inl'):allM?sum(V,'md'):0;
-  var periodTxt=filtered?(vecka?'vecka '+vecka.nr+', ':'')+(dFrom===dTo?spDay(dTo):parseInt(dFrom.slice(8))+'–'+spDay(dTo)):'hela månaden';
+  var periodTxt=filtered?(dFrom===dTo?spDay(dTo):parseInt(dFrom.slice(8))+'–'+spDay(dTo)):'hela månaden';
   sub.textContent=MONTHS_SV[getMonth()]+' '+getYear()+' · '+periodTxt+(lastDate?' · data till och med '+spDay(lastDate):'')+' · '+V.length+(V.length===1?' säljarrad':' säljarrader');
   var h='';
-  /* Projektöversikt eller nyckeltal, med Dölj */
-  var ett=sel.length===1,card=function(l,v,m,bar){return'<div class="stat-card"><div class="stat-label">'+l+'</div><div class="stat-value">'+v+'</div><div class="stat-meta">'+m+'</div>'+(bar!=null?'<div class="sv-mat"><div style="width:'+bar+'%"></div></div>':'')+'</div>'};
-  h+='<div class="sv-oversiktrad"><span class="sv-etikett">'+(ett?'Nyckeltal':'Projektöversikt · '+sel.length+' projekt')+(svDolj?' · '+spN(tP)+' produkter i perioden':'')+'</span><button type="button" class="btn sv-dolj" aria-expanded="'+!svDolj+'" aria-controls="svKort" onclick="svDoljVaxla()">'+(svDolj?'Visa ▾':'Dölj ▴')+'</button></div>';
-  h+='<div id="svKort" class="sp-kpis"'+(svDolj?' hidden':'')+'>';
-  if(ett){var n1=sel[0],I1=info[n1],m1=MM[n1];
-    h+=card('Sålda produkter',spN(tP),'Tillägg: '+spN(sum(V,'till'))+' · i perioden')
-      +card(I1.perHour?'Snitt per timme':'Snitt per mansdag',tU>0?spN(tP/tU,2):'—',I1.goalSnitt>0?'Mål: '+spN(I1.goalSnitt,2):'Mål saknas')
-      +card('Mot målet i perioden',tMal>0?svProcent(tP/tMal):'—','Produkter mot målsnitt × '+(I1.perHour?'timmar':'mansdagar'))
-      +card('Månadsmålet',m1.uppf!=null?svProcent(m1.uppf):'—',m1.uppf!=null?spN(m1.kvar)+' kvar'+(m1.perDag!=null?', '+spN(m1.perDag,1)+' per dag':''):'Inget mål för månaden',m1.uppf!=null?Math.min(100,m1.uppf*100):null)}
-  else h+=sel.map(function(n){var m=MM[n],P=sum(V.filter(function(a){return a.projekt===n}),'prod');return card(spEsc(n),spN(P)+' produkter',malText(n)+' · '+m.antal+' säljare',m.uppf!=null?Math.min(100,m.uppf*100):null)}).join('');
-  h+='</div>'+spLegend();
+  if(svMeddelande){h+='<div class="sp-note warn">'+spEsc(svMeddelande)+'</div>';svMeddelande=''}
+  h+=spLegend();
   /* Sortering på telefonen */
   var SORTVAL=[['uppf','Mot målet'],['prod','Produkter'],['snitt','Snitt'],['lon','Lön'],['prognos','Prognos'],['tid','Dagar eller timmar'],['steg','Trappsteg'],['namn','Namn']].filter(function(o){return withLon||(o[0]!=='lon'&&o[0]!=='prognos')});
   h+='<div class="sv-sortrad"><select aria-label="Sortera på" onchange="svSortVal(this.value)">'+SORTVAL.map(function(o){return'<option value="'+o[0]+'"'+(svSort===o[0]?' selected':'')+'>Sortera: '+o[1]+'</option>'}).join('')+'</select><button type="button" onclick="svRiktning()">'+(svSort==='namn'?(svDir>0?'A–Ö':'Ö–A'):(svDir>0?'↑ Minst först':'↓ Störst först'))+'</button></div>';
   /* Ett block per projekt */
-  var detalj=function(a){var telia=a.projekt.indexOf('Telia')===0,till=new Set(((meta.tillagg||{})[a.projekt])||[]),pr=PR[a.key]||{},trygg=telia?(pr['Trygghetspaket']||0):0;
+  var detalj=function(a){var telia=a.projekt.indexOf('Telia')===0,till=new Set((a.delar?a.delar.map(function(x){return x.projekt}):[a.projekt]).reduce(function(l,p){return l.concat((meta.tillagg||{})[p]||[])},[])),pr=PR[a.key]||{},trygg=telia?(pr['Trygghetspaket']||0):0;
     var kat=Object.keys(a.kat||{}).sort(function(x,y){var i=SP_KAT_ORDER.indexOf(x),j=SP_KAT_ORDER.indexOf(y);return(i<0?99:i)-(j<0?99:j)||x.localeCompare(y,'sv')}).map(function(c){return'<span class="sv-bricka">'+spEsc(c)+' <b>'+spN(a.kat[c])+'</b></span>'}).join('')
       +(trygg?'<span class="sv-bricka sv-tillagg">Trygghetspaket <b>'+trygg+'</b> <span class="sv-tagg">· tillägg</span></span>':'');
     var lista=Object.keys(pr).filter(function(k){return !(trygg&&k==='Trygghetspaket')}).map(function(k){return[k,pr[k],till.has(k)]}).sort(function(x,y){return y[1]-x[1]}).slice(0,6);
     if(trygg)lista.push(['Trygghetspaket',trygg,true]);var mx=Math.max.apply(null,lista.map(function(x){return x[1]}).concat([1]));
     var rad=[];rad.push('Närvaro '+spPct(a.narvaro)+' · '+spN(a.dagar)+' dagar · '+spHrs(a.inl)+' inloggad tid · '+spN(a.till)+' tillägg');
     if(a.stegInfo){var s=a.stegInfo;rad.push('Trappsteg '+s[1]+'/'+s[2]+': '+spN(s[0])+' trappsatta produkter i månaden'+(s[1]<s[2]?', '+spN(s[3])+' kvar till steg '+(s[1]+1):', högsta steget'))}
+    if(a.delar){a.delar.forEach(function(x){var s2=x.stegInfo;rad.push('<b>'+spEsc(x.projekt)+':</b> '+spN(x.prod)+' produkter · '+spHrs(x.inl)+' inloggad tid'+(withLon&&!utanLon.has(x.projekt)?' · lön '+spKr(x.lon)+' · prognos '+spKr(x.prognos):'')+(s2?' · trappsteg '+s2[1]+'/'+s2[2]+(s2[1]<s2[2]?', '+spN(s2[3])+' kvar till steg '+(s2[1]+1):', högsta steget'):''))});
+      rad.push('Måluppfyllnaden räknas på alla timmar i '+a.delar.map(function(x){return spEsc(x.projekt)}).join(' och ')+' mot allt som sålts i båda. Lönen räknas per projekt och summeras.')}
     if(a.samtal>0)rad.push('Effektiv tid '+spPct(a.effektiv)+' · hitrate '+(a.hitrate==null?'—':spN(a.hitrate*100,2)+' %')+' · '+spN(a.samtalEx)+' samtal utan telefonsvarare · '+spN(a.nej)+' nej tack · '+spN(a.bortfall)+' bortfall · snittid per samtal '+spMinSec(a.snittSamtal));
-    var T=TOT[a.id];if(T&&Object.keys(T.projs).length>1)rad.push('<b>Totalt i alla projekt i perioden:</b> '+(withLon?spKr(T.lon)+' i lön och ':'')+spN(T.prod)+' produkter ('+Object.keys(T.projs).map(spEsc).join(', ')+')');
+    var T=TOT[a.id];if(T&&Object.keys(T.projs).length>(a.delar?a.delar.length:1))rad.push('<b>Totalt i alla projekt i perioden:</b> '+(withLon?spKr(T.lon)+' i lön och ':'')+spN(T.prod)+' produkter ('+Object.keys(T.projs).map(spEsc).join(', ')+')');
     return'<div class="sv-detaljer"><div class="sv-d1"><span class="sv-etikett">Kategorier</span><div>'+(kat||'<span class="sv-gra">Inga produkter i perioden</span>')+'</div>'+rad.map(function(t){return'<div class="sv-info">'+t+'</div>'}).join('')+'</div>'
       +'<div class="sv-d2"><span class="sv-etikett">Mest sålda</span>'+(lista.length?lista.map(function(x){return'<div class="sv-stapelrad"><span>'+spEsc(x[0])+(x[2]?' <span class="sv-tagg">tillägg</span>':'')+'</span><div class="sv-stapel"><div style="width:'+Math.max(4,x[1]/mx*100)+'%;background:'+(x[2]?'#fbc4b1':'#f97c5a')+'"></div></div><b>'+x[1]+'</b></div>'}).join(''):'<span class="sv-gra">Inga order i perioden</span>')+'</div></div>'};
   var visade=0;
-  sel.forEach(function(n){var I=info[n],alla=V.filter(function(a){return a.projekt===n}),lista=sortera(alla);if(q&&!lista.length)return;visade++;
-    var P=sum(alla,'prod'),U=sum(alla,'enh'),harSteg=alla.some(function(a){return a.stegInfo}),utan=utanLon.has(n),lon=withLon&&!utan;
-    h+='<section class="sv-grupp" aria-label="'+spEsc(n)+'"><div class="sv-grupphuvud"><div><h3>'+spEsc(n)+'</h3><span class="sv-gs">Perioden: '+spN(P)+' produkter · snitt '+(U>0?spN(P/U,2):'—')+' '+enhet(I)+'</span></div><span class="sv-malpill">'+malText(n)+' · '+MM[n].antal+' säljare</span></div>';
+  valdaVisa.forEach(function(n){var I=IHOP[n]||info[n],alla=V.filter(function(a){return a.projekt===n}),lista=sortera(alla);if(q&&!lista.length)return;visade++;
+    var P=sum(alla,'prod'),U=sum(alla,'enh'),harSteg=alla.some(function(a){return a.stegInfo||(a.stegDelar&&a.stegDelar.length)}),utan=bestar[n].every(function(p){return utanLon.has(p)}),lon=withLon&&!utan;
+    h+='<section class="sv-grupp" aria-label="'+spEsc(n)+'"><div class="sv-grupphuvud"><div><h3>'+spEsc(n)+'</h3><span class="sv-gs">Perioden: '+spN(P)+' produkter · snitt '+(U>0?spN(P/U,2):'—')+' '+enhet(I)+'</span></div><span class="sv-malpill">'+malText(n)+'</span></div>';
     if(!lista.length){h+='<div class="sp-empty">Ingen försäljning i perioden.</div></section>';return}
     var kol=[['namn','Säljare','v'],['prod','Produkter',''],['snitt',I.perHour?'Snitt/timme':'Snitt/mansdag',''],['uppf','Mot målet','v']].concat(harSteg?[['steg','Trappsteg','']]:[]).concat([['tid',I.perHour?'Timmar':'Dagar','']]).concat(withLon?[['lon','Lön ink sem',''],['prognos','Prognos (månad)','']]:[]);
     h+='<div class="sv-dator"><table class="sv-tabell"><thead><tr>'+kol.map(function(k){var on=svSort===k[0];return'<th class="'+(k[2]?'sv-v':'')+'" aria-sort="'+(on?(svDir>0?'ascending':'descending'):'none')+'"'+(k[0]==='steg'?' title="Steget i provisionstrappan: 2/4 betyder steg 2 av 4"':k[0]==='prognos'?' title="Prognosen gäller hela månaden, oavsett vald period"':'')+'><button type="button" onclick="svSortera(\''+k[0]+'\')">'+k[1]+'<span class="sv-pil" aria-hidden="true">'+(on?(svDir>0?'▲':'▼'):'↕')+'</span></button></th>'}).join('')+'<th class="sv-pilkol"><span class="sv-dold">Visa mer</span></th></tr></thead><tbody>';
     lista.forEach(function(a){var f=svFarg(a.uppf),oppen=svOpen===a.key;
       h+='<tr class="sv-rad" data-k="'+spEsc(a.key)+'" onclick="svOppna(this.dataset.k)"><td class="sv-namn" style="box-shadow:inset 4px 0 0 '+f.acc+'">'+spEsc(a.namn)+'</td><td>'+spN(a.prod)+'</td><td class="sv-gra">'+(a.snitt==null?'—':spN(a.snitt,2))+'</td>'
         +'<td class="sv-v"><div class="sv-motmal"><div class="sv-mat"><div style="width:'+svStapel(a.uppf)+';background:'+f.acc+'"></div><span class="sv-streck" aria-hidden="true"></span></div><span class="sv-procent" style="background:'+f.bg+';color:'+f.fg+'">'+svProcent(a.uppf)+'</span></div></td>'
-        +(harSteg?'<td class="sv-gra">'+(a.stegInfo?a.stegInfo[1]+'/'+a.stegInfo[2]:'—')+'</td>':'')+'<td class="sv-gra">'+(I.perHour?spHrs(a.inl):spN(a.dagar))+'</td>'
+        +(harSteg?'<td class="sv-gra">'+svStegText(a)+'</td>':'')+'<td class="sv-gra">'+(I.perHour?spHrs(a.inl):spN(a.dagar))+'</td>'
         +(withLon?'<td class="sv-fet">'+(lon?spKr(a.lon):'—')+'</td><td class="sv-gra">'+(lon?spKr(a.prognos):'—')+'</td>':'')
         +'<td class="sv-pilkol"><button type="button" aria-expanded="'+oppen+'" aria-label="'+(oppen?'Dölj':'Visa')+' detaljer för '+spEsc(a.namn)+'">'+(oppen?'▴':'▾')+'</button></td></tr>';
       if(oppen)h+='<tr class="sv-detaljrad"><td colspan="'+(kol.length+1)+'">'+detalj(a)+'</td></tr>'});
@@ -911,12 +946,12 @@ function renderSellerPage(){
         +'<span class="sv-r2">'+spN(a.prod)+' produkter · '+(a.snitt==null?'—':spN(a.snitt,2))+' '+enhet(I)+' · '+(I.perHour?spHrs(a.inl)+' h':spN(a.dagar)+' dagar')+'</span>'
         +'<span class="sv-mat sv-mat8"><span style="width:'+svStapel(a.uppf)+';background:'+f.acc+'"></span><span class="sv-streck" aria-hidden="true"></span></span>'
         +(withLon?'<span class="sv-tva"><span><small>Lön i perioden</small><b>'+(lon?spKr(a.lon):'—')+'</b></span><span><small>Prognos för månaden</small><b class="sv-gra">'+(lon?spKr(a.prognos):'—')+'</b></span></span>':'')
-        +'<span class="sv-fot"><span>'+(a.stegInfo?'Trappsteg '+a.stegInfo[1]+'/'+a.stegInfo[2]:'')+'</span><span>'+(oppen?'Dölj ▴':'Visa mer ▾')+'</span></span></button>'
+        +'<span class="sv-fot"><span>'+(svStegText(a)!=='—'?'Trappsteg '+svStegText(a):'')+'</span><span>'+(oppen?'Dölj ▴':'Visa mer ▾')+'</span></span></button>'
         +(oppen?'<div class="sv-mer">'+detalj(a)+'</div>':'')+'</article>'}).join('')+'</div>'
       +(!q&&lista.length>5?'<button type="button" class="btn sv-flerknapp" data-p="'+spEsc(n)+'" onclick="svFlerVaxla(this.dataset.p)">'+(svFler[n]?'Visa färre':'Visa alla '+lista.length+' säljare')+'</button>':'')+'</div></section>'});
   if(!visade)h+='<div class="sp-empty">'+(rs.length?'Ingen säljare matchar sökningen.':'Ingen data för vald period.')+'</div>';
   /* Förklaringar */
-  var notes='<div class="sp-note">Klicka på en kolumnrubrik för att sortera: första klicket störst överst, andra klicket minst överst. Klicka på en säljare för kategorier, trappsteg och mest sålda. Trappsteg 2/4 betyder steg 2 av 4 i provisionstrappan.'+(withLon||sel.some(function(n){return V.some(function(a){return a.projekt===n&&a.stegInfo})})?' Prognos och trappsteg gäller hela månaden, oavsett vald period.':'')+'</div>';
+  var notes='<div class="sp-note">Klicka på en kolumnrubrik för att sortera: första klicket störst överst, andra klicket minst överst. Klicka på en säljare för kategorier, trappsteg och mest sålda. Trappsteg 2/4 betyder steg 2 av 4 i provisionstrappan.'+(valdaVisa.some(function(v){return IHOP[v]})?' Telia Mobil och Telia FMC visas ihop, eftersom säljarna växlar mellan projekten: måluppfyllnaden räknas på alla timmar mot allt som sålts i båda, medan lönen räknas per projekt och summeras.':'')+(withLon||sel.some(function(n){return V.some(function(a){return a.projekt===n&&a.stegInfo})})?' Prognos och trappsteg gäller hela månaden, oavsett vald period.':'')+'</div>';
   if(!withLon)notes+=spLonOrsak(meta);
   else{var sp=(meta.saknar_pris||[]).filter(function(x){return sel.indexOf(x.projekt)>=0});
     notes+='<div class="sp-note">Lön från provisionen för '+spEsc(meta.provisionsmanad||'—')+', inklusive semesterersättning. Trappsteget räknas på säljarens totala antal trappsatta produkter i projektet under månaden.</div>';
