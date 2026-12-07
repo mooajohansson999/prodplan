@@ -1,14 +1,9 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-<script>
-/* Förhandsvisning: inga anrop till servern */
-window.fetch = function () { return new Promise(function () {}); };
-</script>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Förhandsvisning – säljarvyn</title>
+<title>VIASALES Dashboard</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -340,9 +335,6 @@ window.fetch = function () { return new Promise(function () {}); };
 </style>
 </head>
 <body>
-<div id="fvBanner" style="position:sticky;top:0;z-index:300;background:#fff7d6;border-bottom:1px solid #f0d98a;color:#5c4a00;font:13px 'Segoe UI',system-ui,sans-serif;padding:8px 16px;text-align:center">
-  Förhandsvisning med påhittade säljare och siffror. Klicka på <b>Effektivitet</b> bredvid rubriken Säljare för att se effektiviteten i telemarketing.
-</div>
 <header>
   <div class="logo" style="display:flex;align-items:center;">
     <div class="logo-icon">V</div><span class="logo-text">VIASALES</span>
@@ -1253,41 +1245,6 @@ async function loadData(kodIn){var kod=kodIn||ppKod();if(!kod){ppVisa('');return
 buildProjectChips();buildOverviewProjectChips();
 var _now=new Date();document.getElementById('monthSel').value=_now.getMonth();document.getElementById('yearSel').value=_now.getFullYear();document.getElementById('monthSel2').value=_now.getMonth();document.getElementById('yearSel2').value=_now.getFullYear();
 loadData();
-</script>
-
-
-<script>
-(function () {
-  var seed = 7; function slump() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-  var dagar = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'], rader = [];
-  var kol = ['projekt', 'id', 'namn', 'datum', 'prod', 'till', 'md', 'inl', 'vant', 'samt', 'samtal', 'telsvar', 'nej', 'bortfall', 'hit_w', 'snitt_w', 'lon', 'pr', 'kat'];
-  var d2d = [['Telia D2D', 7101, 'Alva Berg', 7.2], ['Telia D2D', 7102, 'Bo Lindgren', 5.6], ['Telia D2D', 7104, 'Dino Hakimi', 6.4], ['Telia D2D', 7105, 'Elsa Nord', 4.9],
-             ['Tele2 Koax', 7202, 'Hugo Ek', 5.4], ['Tele2 Koax', 7203, 'Ines Malik', 4.6], ['Tele2 Koax', 7204, 'Jon Aho', 5.1]];
-  d2d.forEach(function (s) { dagar.forEach(function (dag, j) { var p = Math.max(1, Math.round(s[3] + (slump() - 0.5) * 3)), pr = {}; pr[s[0] === 'Telia D2D' ? 'BB 250/300' : 'Bredband Koax'] = p;
-    rader.push([s[0], s[1], s[2], dag, p, slump() < 0.4 ? 1 : 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, p * 165, pr, { 'Bredband': p }]); }); });
-  /* Telemarketing: projekt, id, namn, samtal per dag, andel utan telefonsvarare, andel nej av kontakterna, hitrate, effektiv andel */
-  var tm = [['Telia VIP Leads', 8101, 'Sara Ljung', 48, 0.76, 0.22, 0.38, 0.84], ['Telia VIP Leads', 8102, 'Tom Varg', 44, 0.74, 0.25, 0.29, 0.78], ['Telia VIP Leads', 8103, 'Ida Ek', 52, 0.77, 0.21, 0.34, 0.81], ['Telia VIP Leads', 8104, 'Nils Ås', 38, 0.72, 0.24, 0.25, 0.69],
-            ['Telia Mobil', 8201, 'Ola Berg', 125, 0.32, 0.15, 0.08, 0.67], ['Telia Mobil', 8202, 'Lena Sjö', 118, 0.30, 0.14, 0.06, 0.62], ['Telia Mobil', 8204, 'Maja Lind', 131, 0.33, 0.16, 0.07, 0.71],
-            ['Telia FMC', 8201, 'Ola Berg', 96, 0.36, 0.17, 0.09, 0.66], ['Telia FMC', 8203, 'Ali Nord', 102, 0.35, 0.16, 0.10, 0.70], ['Telia FMC', 8205, 'Erik Holm', 88, 0.34, 0.18, 0.07, 0.61],
-            ['Telia Adressändring', 8301, 'Fia Strand', 64, 0.58, 0.28, 0.17, 0.60], ['Telia Adressändring', 8302, 'Jonas Ek', 58, 0.55, 0.30, 0.14, 0.56]];
-  tm.forEach(function (s) { dagar.forEach(function (dag, j) {
-    if (s[1] === 8201 && ((s[0] === 'Telia Mobil') !== (j % 2 === 0))) return;   /* Ola växlar mellan Mobil och FMC */
-    var inl = 6.2 + slump() * 1.2, eff = Math.min(0.95, s[7] + (slump() - 0.5) * 0.08), vant = inl * eff * 0.22, samt = inl * eff - vant;
-    var samtal = Math.round(s[3] * (0.85 + slump() * 0.3)), kont = Math.round(samtal * s[4]), nej = Math.max(1, Math.round(kont * s[5])), ja = Math.max(0, Math.round(nej * s[6] / (1 - s[6]) + (slump() - 0.5) * 1.2)), h = ja > 0 ? ja / (ja + nej) : 0;
-    var prod = ja + (ja > 0 && slump() < 0.5 ? 1 : 0), pr = {}; if (prod) pr[s[0] === 'Telia VIP Leads' ? 'Bredband' : s[0] === 'Telia Adressändring' ? 'Flytt bredband' : 'Mobilabonnemang'] = prod;
-    rader.push([s[0], s[1], s[2], dag, prod, slump() < 0.3 ? 1 : 0, 1, inl, vant, samt, samtal, kont, nej, Math.round(samtal * 0.04), h * samtal, samt, prod * 230, pr, prod ? { 'Bredband': prod } : {}]); }); });
-  individData = { '2026-12': { kolumner: kol, rader: rader, tillagg: {}, lon: true, provisionsmanad: '2026-12', utan_lon: [], steg: {} } };
-  var mal = { 'Telia D2D': [6, 4, 0], 'Tele2 Koax': [5, 3, 0], 'Telia VIP Leads': [0.75, 4, 26], 'Telia Mobil': [0.2, 3, 19], 'Telia FMC': [0.24, 3, 19], 'Telia Adressändring': [0.55, 2, 13] };
-  Object.keys(mal).forEach(function (pn) { var id = spMapProject(pn), m = mal[pn], md = {}, tim = m[2] > 0;
-    for (var dd = 1; dd <= 31; dd++) { var dk = '2026-12-' + String(dd).padStart(2, '0'), wd = new Date(2026, 11, dd).getDay(); if (wd < 1 || wd > (tim ? 5 : 4)) continue;
-      md[dk] = tim ? { 'Mål snitt': m[0], 'Mål säljare': m[1], 'Mål timmar': m[2], 'Mål Sälj': Math.round(m[0] * m[2] * 10) / 10 } : { 'Mål snitt': m[0], 'Mål säljare': m[1], 'Mål Sälj': m[0] * m[1] }; }
-    if (id) malData[storeKey(id, 2026, 11)] = md; });
-  window.ppVisa = function () {};
-  document.getElementById('ppLas').hidden = true;
-  ['monthSel', 'monthSel2'].forEach(function (i) { var e = document.getElementById(i); if (e) e.value = '11'; });
-  ['yearSel', 'yearSel2'].forEach(function (i) { var e = document.getElementById(i); if (e) e.value = '2026'; });
-  switchPage('seller');
-})();
 </script>
 </body>
 </html>
