@@ -1060,7 +1060,9 @@ function tmMalsnitt(id,dates){if(!id)return 0;var perHour=!!SNITT_PER_TIMMAR[id]
   if(den===0&&dates.length){var md0=malData[storeKey(id,+dates[0].slice(0,4),+dates[0].slice(5,7)-1)]||{};Object.keys(md0).forEach(function(dk){lagg(md0,dk)})}
   return den>0?Math.round(num/den*100)/100:0}
 function tmPeriod(mandag){var p=(tmData&&tmData.perioder)||[];for(var i=p.length-1;i>=0;i--){if(p[i].fran<=mandag&&p[i].till>=mandag)return p[i]}
-  for(var j=p.length-1;j>=0;j--){if(p[j].fran<=tmPlus(mandag,4)&&p[j].till>=mandag)return p[j]}return null}
+  for(var j=p.length-1;j>=0;j--){if(p[j].fran<=tmPlus(mandag,4)&&p[j].till>=mandag)return p[j]}
+  /* Ingen egen indelning för veckan: den senaste tidigare indelningen gäller tills en ny sparas */
+  var b=null;p.forEach(function(x){if(x.fran<=mandag&&(!b||x.fran>b.fran))b=x});return b}
 function tmByt(n){tmVecka=tmPlus(tmVecka||tmMandag(tmSenasteDag()||tmNyckel(new Date())),7*n);tmOppen=null;renderTeamPage()}
 function tmSattLage(l){tmLage=l;document.querySelectorAll('#tmLage .filter-pill').forEach(function(b){b.classList.toggle('active',(l==='hittills')===(b.textContent.indexOf('hittills')>=0))});renderTeamPage()}
 function tmSattProj(p){tmProj=p;tmOppen=null;renderTeamPage()}
@@ -1187,7 +1189,7 @@ function renderTeamPage(){var el=document.getElementById('tmTabell');if(!el)retu
   if(tmProj!=='Alla'&&projs.indexOf(tmProj)<0)tmProj='Alla';
   document.getElementById('tmProjekt').innerHTML=['Alla'].concat(projs).map(function(p){return'<button class="filter-pill'+(p===tmProj?' active':'')+'" onclick="tmSattProj(this.dataset.p)" data-p="'+spEsc(p)+'">'+spEsc(p)+'</button>'}).join('');
   var lag=alla.filter(function(t){return tmProj==='Alla'||t.projekt===tmProj}).sort(function(a,b){return(b.uppf==null?-1:b.uppf)-(a.uppf==null?-1:a.uppf)});
-  document.getElementById('tmSub').textContent=res.period?'Teamindelning '+tmKort(res.period.fran)+'–'+tmKort(res.period.till)+' · '+lag.length+(lag.length===1?' teamledare':' teamledare')+(res.senast?' · data till och med '+tmKort(res.senast):''):'';
+  document.getElementById('tmSub').textContent=res.period?(res.period.till<tmVecka?'Teamindelningen från '+tmKort(res.period.fran)+' gäller fortfarande':'Teamindelning '+tmKort(res.period.fran)+'–'+tmKort(res.period.till))+' · '+lag.length+(lag.length===1?' teamledare':' teamledare')+(res.senast?' · data till och med '+tmKort(res.senast):''):'';
   if(!res.period){document.getElementById('tmKpis').innerHTML='';el.innerHTML='<div class="sp-empty">'+(laddar?'Hämtar veckan…':'Ingen teamindelning för vecka '+tmVeckonr(tmVecka)+'. Teamindelningen görs på adminsidan.')+'</div>';renderTeamTrend();return}
   var P=0,G=0,E=0,GK=0,FRE=0,SPD=0,UTB=0;lag.forEach(function(t){P+=t.prod;G+=t.mal;E+=t.enh;GK+=t.krav*t.enh;FRE+=t.dag[dagar[4]].prod;UTB+=t.utb||0});
   var tot=G>0?P/G:null,lv=spLvl(tot),card=function(l,v,m,b){return'<div class="stat-card"><div class="stat-label">'+l+'</div><div class="stat-value">'+v+'</div><div class="stat-meta">'+m+'</div>'+(b||'')+'</div>'};
