@@ -108,7 +108,7 @@
   <div id="flikTeam" role="tabpanel" aria-labelledby="tabTeam" style="display:flex;flex-direction:column;gap:16px">
   <div>
     <h1>Teamindelning</h1>
-    <p class="ingress">Välj teamledare och säljare för en period på en eller två veckor. Uppföljningen följer teamledaren, så det behövs inga teamnamn. Teamledaren räknas som medlem i sitt team, så hens egen försäljning kommer med. Fliken Team i prodplanen visar indelningen direkt efter att du sparat. Under Säljare utan team visas säljare med tidrapport de senaste 14 dagarna. Nya säljare utan tidrapport lägger du till för hand. Säljare som är markerade På utbildning / går bakom syns i teamet men räknas inte in i teamets resultat och mål.</p>
+    <p class="ingress">Välj teamledare och säljare för en period på en eller två veckor. Uppföljningen följer teamledaren, så det behövs inga teamnamn. Teamledaren räknas som medlem i sitt team, så hens egen försäljning kommer med. Fliken Team i prodplanen visar indelningen direkt efter att du sparat. Under Säljare utan team visas säljare med tidrapport de senaste 14 dagarna. Nya säljare utan tidrapport lägger du till för hand. Säljare som är markerade På utbildning / går bakom syns i teamet men räknas inte in i teamets resultat och mål. En sparad indelning gäller vecka efter vecka tills du ändrar den. Ändrar du en tidigare vecka ändras bara den veckan.</p>
   </div>
 
   <section class="ruta" aria-label="Period">
@@ -338,14 +338,25 @@ async function laddaPeriod() {
   var f = $('fran').value, t = $('till').value; S.andrat = false; S.borttagna = []; S.langd = dLangd() === 14 ? 14 : 7; markeraLangd();
   S.team = await api('/rest/v1/team?select=id,namn,projekt,aktiv&order=id.asc') || [];
   var p = await hamtaPerioder('&fran=eq.' + f + '&till=eq.' + t + '&limit=1');
-  S.period = p && p.length ? p[0] : null; var med = S.period ? S.period.team_medlem || [] : [];
+  S.period = p && p.length ? p[0] : null; S.arvd = null;
+  if (!S.period) {
+    /* En sparad period som täcker veckans måndag (t.ex. två veckor): visa den perioden */
+    var tack = await hamtaPerioder('&fran=lte.' + f + '&till=gte.' + f + '&limit=1');
+    if (tack && tack.length && (tack[0].fran !== f || tack[0].till !== t)) { $('fran').value = tack[0].fran; $('till').value = tack[0].till; return laddaPeriod(); }
+    /* Annars förs den senaste tidigare indelningen vidare hit */
+    var forra = await hamtaPerioder('&fran=lt.' + f + '&order=fran.desc&limit=1');
+    if (forra && forra.length) S.arvd = forra[0]; }
+  var med = (S.period || S.arvd || {}).team_medlem || [];
+  S.ursprung = med.map(function (m) { return Object.assign({}, m); });
   var ids = new Set(med.map(function (m) { return m.team_id; }));
   S.kort = S.team.filter(function (x) { return x.aktiv || ids.has(x.id); }).map(function (x) {
-    return { key: 't' + x.id, id: x.id, namn: x.namn, projekt: x.projekt, orig: x.namn + '|' + x.projekt,
+    return { key: 't' + x.id, id: x.id, namn: x.namn, projekt: x.projekt, orig: x.namn + '|' + x.projekt, aktiv: x.aktiv,
              medlemmar: med.filter(function (m) { return m.team_id === x.id; }).sort(function (a, b) { return (b.ar_ledare - a.ar_ledare) || (arUtb(a) - arUtb(b)) || a.saljare_namn.localeCompare(b.saljare_namn, 'sv'); }) }; });
   var over = await api('/rest/v1/team_period?select=fran,till&fran=lte.' + t + '&till=gte.' + f);
   S.overlapp = (over || []).filter(function (x) { return !(x.fran === f && x.till === t); });
-  status(S.period ? 'Sparad indelning för ' + dKort(f) + '–' + dKort(t) + '.' : 'Ingen indelning sparad för ' + dKort(f) + '–' + dKort(t) + '. Kopiera förra perioden eller lägg in säljarna.', '');
+  status(S.period ? 'Sparad indelning för ' + dKort(f) + '–' + dKort(t) + '.'
+    : S.arvd ? 'Indelningen från ' + dKort(S.arvd.fran) + '–' + dKort(S.arvd.till) + ' gäller fortfarande. Ändrar du något och sparar, gäller ändringen från ' + dKort(f) + '.'
+    : 'Ingen indelning sparad för ' + dKort(f) + '–' + dKort(t) + '. Lägg in säljarna.', '');
   rita(); }
 
 /* ---------- Rita ---------- */
@@ -356,6 +367,7 @@ function rita() {
   $('periodChips').innerHTML = '<span class="chip">' + S.kort.length + ' team · ' + antal + ' säljare' + (utbN ? ', varav ' + utbN + ' på utbildning' : '') + '</span>'
     + (sok ? '' : '<span class="chip ' + (pool.length ? 'gul' : 'gron') + '">' + (pool.length ? pool.length + (pool.length === 1 ? ' säljare' : ' säljare') + ' med tidrapport i D2D utan team' : 'Alla aktiva D2D-säljare har ett team') + '</span>')
     + (inakt.length ? '<button class="knapp liten" type="button" id="taBortInaktiva">Ta bort ' + inakt.length + (inakt.length === 1 ? ' säljare' : ' säljare') + ' utan tidrapport de senaste ' + AKTIV_DAGAR + ' dagarna ur teamen</button>' : '')
+    + (S.arvd && !S.andrat ? '<span class="chip">Förs vidare från ' + dKort(S.arvd.fran) + '–' + dKort(S.arvd.till) + '</span>' : '')
     + (S.overlapp && S.overlapp.length ? '<span class="chip rod">Överlappar sparad period ' + S.overlapp.map(function (x) { return dKort(x.fran) + '–' + dKort(x.till); }).join(', ') + '</span>' : '')
     + (S.utbSaknas && !S.admSaknas ? '<span class="chip">Kör supabase_7_saljare.sql för att kunna markera säljare som är på utbildning</span>' : '')
     + (S.andrat ? '<span class="chip gul">Ändringar som inte är sparade</span>' : '');
@@ -380,6 +392,7 @@ function rita() {
       + (k.medlemmar.length ? '<optgroup label="I teamet">' + k.medlemmar.map(function (m) { return '<option value="' + m.saljare_id + '"' + (ledare && ledare.saljare_id === m.saljare_id ? ' selected' : '') + '>' + esc(m.saljare_namn) + '</option>'; }).join('') + '</optgroup>' : '')
       + (ledig.length ? '<optgroup label="Utan team">' + ledig.map(function (x) { return '<option value="' + x.id + '">' + esc(x.namn) + '</option>'; }).join('') + '</optgroup>' : '')
       + '</select></div>'
+      + (!ledare && k.id && k.namn ? '<p class="hint" style="margin:-4px 0 0">Senast ledd av ' + esc(k.namn) + '.</p>' : '')
       + '<div class="falt"><span class="etikett">Projekt</span><select data-projekt="' + esc(k.key) + '" aria-label="Projekt för ' + esc(rubrik) + '">' + projOpt(k.projekt) + '</select></div>'
       + '<div class="rad" style="justify-content:space-between;align-items:baseline"><span class="etikett">Säljare</span><span style="font-size:12px;color:#555">' + k.medlemmar.length + ' säljare' + (antalUtb(k) ? ', varav ' + antalUtb(k) + ' på utbildning' : '') + '</span></div>'
       + (k.medlemmar.length ? '<ul>' + k.medlemmar.map(function (m) { var x = saljareMed(m.saljare_id), utb = arUtb(m),
@@ -396,7 +409,8 @@ function rita() {
 
 /* ---------- Ändringar ---------- */
 function ledareAv(k) { return k.medlemmar.filter(function (m) { return m.ar_ledare; })[0]; }
-function etikett(k) { var l = ledareAv(k); return (l ? l.saljare_namn : 'Nytt team, välj teamledare') + ' · ' + k.projekt; }
+function etikett(k) { var l = ledareAv(k); return (l ? l.saljare_namn : k.id && k.namn ? agarform(k.namn) + ' team, välj teamledare' : 'Nytt team, välj teamledare') + ' · ' + k.projekt; }
+function agarform(n) { return /[sxz]$/i.test(n) ? n : n + 's'; }
 function kortFor(key) { return S.kort.filter(function (k) { return k.key === key; })[0]; }
 function andrat() { S.andrat = true; status('Ändringarna är inte sparade än.', ''); rita(); }
 document.addEventListener('change', function (ev) { var el = ev.target, k;
@@ -432,11 +446,18 @@ $('sok').addEventListener('input', rita);
 async function kopiera() {
   var p = await hamtaPerioder('&fran=lt.' + $('fran').value + '&order=fran.desc&limit=1');
   if (!p || !p.length) { status('Det finns ingen tidigare period att kopiera.', 'fel'); return; }
-  var med = p[0].team_medlem || [], ids = new Set(S.kort.map(function (k) { return k.id; })), grans = aktivGrans(), utanTid = [], borta = [], ledare = 0;
+  var med = p[0].team_medlem || [];
+  /* Team i den kopierade perioden som inte visas (avstängda) läggs till, så att säljarna inte hamnar utan team */
+  med.forEach(function (m) { if (S.kort.some(function (k) { return k.id === m.team_id; })) return; var x = S.team.filter(function (t) { return t.id === m.team_id; })[0];
+    if (x) S.kort.push({ key: 't' + x.id, id: x.id, namn: x.namn, projekt: x.projekt, orig: x.namn + '|' + x.projekt, aktiv: x.aktiv, medlemmar: [] }); });
+  /* Nya team som redan lagts till behåller sina säljare */
+  var iNya = new Set(); S.kort.forEach(function (k) { if (!k.id) k.medlemmar.forEach(function (m) { iNya.add(m.saljare_id); }); });
+  med = med.filter(function (m) { return !iNya.has(m.saljare_id); });
+  var ids = new Set(S.kort.map(function (k) { return k.id; })), grans = aktivGrans(), utanTid = [], borta = [], ledare = 0;
   /* Säljare utan tidrapport de senaste 14 dagarna och borttagna ur listan följer inte med. Säljare på utbildning följer med, markerade. */
   var kvar = med.filter(function (m) { var x = saljareMed(m.saljare_id), b = !!x && arBorttagen(x), ok = !!x && !b && (arUtb(m) || arAktiv(x, grans));
     if (!ok) { (b ? borta : utanTid).push(m.saljare_namn); if (m.ar_ledare && ids.has(m.team_id)) ledare++; } return ok; });
-  S.kort.forEach(function (k) { k.medlemmar = kvar.filter(function (m) { return m.team_id === k.id; }).map(function (m) { return Object.assign({}, m); }); });
+  S.kort.forEach(function (k) { if (!k.id) return; k.medlemmar = kvar.filter(function (m) { return m.team_id === k.id; }).map(function (m) { return Object.assign({}, m); }); });
   var utanför = kvar.filter(function (m) { return !ids.has(m.team_id); }).length, utbK = kvar.filter(arUtb).length;
   S.andrat = true; status('Kopierade ' + kvar.length + ' säljare från ' + dKort(p[0].fran) + '–' + dKort(p[0].till) + (utbK ? ' (' + utbK + ' på utbildning)' : '') + (utanför ? ', ' + utanför + ' från borttagna team hamnar utan team' : '') + '.'
     + (utanTid.length ? ' Kopierades inte, ingen tidrapport de senaste ' + AKTIV_DAGAR + ' dagarna: ' + utanTid.join(', ') + '.' : '')
@@ -477,6 +498,16 @@ function taBortInaktiva() { var lista = inaktivaITeam(); if (!lista.length) retu
   S.andrat = true; rita();
   status('Tog bort ' + namn.length + ' säljare utan tidrapport de senaste ' + AKTIV_DAGAR + ' dagarna ur teamen: ' + namn.join(', ') + '.' + (ledare ? ' ' + (ledare === 1 ? 'Ett team' : ledare + ' team') + ' saknar nu teamledare, välj en ny.' : '') + ' Spara för att behålla ändringen.', ''); }
 
+/* Hur teamen används i andra perioder än den som sparas: finns de i en annan period, och i en senare?
+   Varje sparat team har en teamledare per period, så det räcker att läsa ledarraderna. */
+async function teamAnvandning(ids, pid, fran) {
+  var ut = {}; ids = ids.filter(function (x, i) { return x && ids.indexOf(x) === i; }); if (!ids.length) return ut;
+  var rader = await api('/rest/v1/team_medlem?select=team_id,period_id&ar_ledare=eq.true&team_id=in.(' + ids.join(',') + ')&order=period_id.desc') || [];
+  var pids = rader.map(function (r) { return r.period_id; }).filter(function (x, i, a) { return x !== pid && a.indexOf(x) === i; });
+  var per = pids.length ? await api('/rest/v1/team_period?select=id,fran&id=in.(' + pids.join(',') + ')') || [] : [], franAv = {};
+  per.forEach(function (x) { franAv[x.id] = x.fran; });
+  rader.forEach(function (r) { if (r.period_id === pid) return; var u = ut[r.team_id] || (ut[r.team_id] = { annan: false, senare: false }); u.annan = true; if (franAv[r.period_id] > fran) u.senare = true; });
+  return ut; }
 async function spara() {
   if (S.overlapp && S.overlapp.length) { status('Perioden överlappar en sparad period (' + S.overlapp.map(function (x) { return dKort(x.fran) + '–' + dKort(x.till); }).join(', ') + '). Välj samma datum som den, eller datum som inte överlappar.', 'fel'); return; }
   var utanLedare = S.kort.filter(function (k) { return k.medlemmar.length && !ledareAv(k); });
@@ -486,14 +517,28 @@ async function spara() {
   S.kort.forEach(function (k) { k.namn = ledareAv(k).saljare_namn; });
   $('sparaKnapp').disabled = true; status('Sparar…', '');
   try {
-    for (var i = 0; i < S.kort.length; i++) { var k = S.kort[i];
-      if (!k.id) { var ny = await api('/rest/v1/team', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: [{ namn: k.namn, projekt: k.projekt }] }); k.id = ny[0].id; }
-      else if (k.namn + '|' + k.projekt !== k.orig) await api('/rest/v1/team?id=eq.' + k.id, { method: 'PATCH', body: { namn: k.namn, projekt: k.projekt, aktiv: true } }); }
-    for (var j = 0; j < S.borttagna.length; j++) await api('/rest/v1/team?id=eq.' + S.borttagna[j], { method: 'PATCH', body: { aktiv: false } });
+    var frusen = null, tF = $('till').value, nf = dPlus(tF, 1), nt = dPlus(tF, 7);
+    if (nf <= dMandag(dNyckel(new Date())) && S.ursprung && S.ursprung.length) {
+      var egen = await api('/rest/v1/team_period?select=id&fran=lte.' + nt + '&till=gte.' + nf + '&limit=1');
+      if (!egen || !egen.length) {
+        await api('/rest/v1/rpc/spara_teamindelning', { method: 'POST', body: { p_fran: nf, p_till: nt, p_medlemmar: S.ursprung.map(function (m) {
+          var r = { team_id: m.team_id, saljare_id: m.saljare_id, saljare_namn: m.saljare_namn, ar_ledare: !!m.ar_ledare }; if (!S.utbSaknas) r.utbildning = !m.ar_ledare && !!m.utbildning; return r; }) } });
+        frusen = { fran: nf, till: nt }; } }
+    var fran = $('fran').value, anv = await teamAnvandning(S.kort.map(function (k) { return k.id; }).concat(S.borttagna), S.period ? S.period.id : null, fran), avsluta = [];
+    for (var i = 0; i < S.kort.length; i++) { var k = S.kort[i], lagrat = S.team.filter(function (x) { return x.id === k.id; })[0], u = (k.id && anv[k.id]) || {};
+      if (!k.id || (lagrat && k.projekt !== lagrat.projekt && u.annan)) {
+        /* Nytt team, eller ett team som byter projekt men finns i andra perioder: spara som nytt team, så att de andra perioderna behåller sitt projekt */
+        var gammalt = k.id, ny = await api('/rest/v1/team', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: [{ namn: k.namn, projekt: k.projekt }] }); k.id = ny[0].id;
+        if (gammalt && !u.senare) avsluta.push(gammalt); }
+      else if (lagrat && !u.senare && (k.namn !== lagrat.namn || k.projekt !== lagrat.projekt || lagrat.aktiv === false))
+        await api('/rest/v1/team?id=eq.' + k.id, { method: 'PATCH', body: { namn: k.namn, projekt: k.projekt, aktiv: true } }); }
+    /* Borttagna och tomma team stängs av bara om de inte finns i en senare period */
+    S.borttagna.forEach(function (id) { if (!(anv[id] && anv[id].senare)) avsluta.push(id); });
+    for (var j = 0; j < avsluta.length; j++) await api('/rest/v1/team?id=eq.' + avsluta[j], { method: 'PATCH', body: { aktiv: false } });
     var med = []; S.kort.forEach(function (k) { k.medlemmar.forEach(function (m) { var r = { team_id: k.id, saljare_id: m.saljare_id, saljare_namn: m.saljare_namn, ar_ledare: !!m.ar_ledare };
       if (!S.utbSaknas) r.utbildning = arUtb(m); med.push(r); }); });
     await api('/rest/v1/rpc/spara_teamindelning', { method: 'POST', body: { p_fran: $('fran').value, p_till: $('till').value, p_medlemmar: med } });
-    await laddaPeriod(); status('Sparat. Fliken Team i prodplanen visar den nya indelningen.', 'ok'); }
+    await laddaPeriod(); status('Sparat. Fliken Team i prodplanen visar den nya indelningen' + (frusen ? ' för ' + dKort($('fran').value) + '–' + dKort($('till').value) + '. Veckorna efter behåller sin indelning.' : '.'), 'ok'); }
   catch (e) { var m = e.message || ''; status(/overlapp/.test(m) ? 'Perioden överlappar en sparad period. Välj samma datum som den, eller datum som inte överlappar.' : 'Kunde inte spara: ' + m, 'fel'); $('sparaKnapp').disabled = false; } }
 
 /* ---------- Flikar ---------- */
