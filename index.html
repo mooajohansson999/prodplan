@@ -315,6 +315,33 @@
   .tm-pil-upp { color: #1c5f34; font-weight: 700; } .tm-pil-ner { color: #a62a17; font-weight: 700; } .tm-pil-stabil { color: #6b6b6b; font-weight: 700; }
   .stat-badge.lv-red { background: #fde4e1; color: #8f2a1f; } .stat-badge.lv-yellow { background: #fdf3d6; color: #6b4a07; }
   .stat-badge.lv-green { background: #e1f4e8; color: #1c5f34; } .stat-badge.lv-darkgreen { background: #1f6f3e; color: #fff; }
+  /* Översikt: D2D och TM vecka för vecka */
+  .ov-grupp h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .ov-rubrik { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .ov-antal { font-size: 12px; color: #6b6b6b; }
+  .ov-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .ov-kpi { border: 1px solid #ebebeb; border-radius: 10px; padding: 10px 14px; background: #fcfbfa; }
+  .ov-kpi-etikett { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #6b6b6b; }
+  .ov-kpi-varde { font-size: 22px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .ov-kpi-meta { font-size: 11px; color: #6b6b6b; margin-top: 3px; min-height: 18px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .ov-badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .ov-graf { position: relative; }
+  .ov-svg { display: block; width: 100%; height: auto; }
+  .ov-tip { position: absolute; top: 6px; background: #fff; border: 1px solid #e3e1dd; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); padding: 8px 10px; font-size: 12px; pointer-events: none; min-width: 230px; z-index: 5; }
+  .ov-tip[hidden] { display: none; }
+  .ov-tip-rubrik { font-weight: 600; margin-bottom: 4px; }
+  .ov-tip-rad { display: flex; align-items: center; gap: 8px; padding: 1px 0; }
+  .ov-tip-rad i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; flex: none; }
+  .ov-tip-rad span { flex: 1; }
+  .ov-tip-rad b, .ov-tip-rad em { font-variant-numeric: tabular-nums; }
+  .ov-tip-rad em { font-style: normal; color: #6b6b6b; min-width: 70px; text-align: right; }
+  .ov-tabell { overflow-x: auto; margin-top: 10px; }
+  .ov-proj { border: none; background: none; padding: 0; font: inherit; font-weight: 600; color: #1a1a1a; cursor: pointer; text-align: left; }
+  .ov-proj:hover, .ov-proj:focus-visible { text-decoration: underline; }
+  @media (max-width: 760px) { .ov-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-tip { min-width: 190px; } }
+  /* Säljarvyn från januari 2027: TM visas inte per säljare */
+  .sv-tm-not { background: #eef4fb; color: #23406b; border: 1px solid #d3e2f4; border-radius: 10px; padding: 9px 14px; margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; }
+  .sv-tm-not[hidden] { display: none; }
   /* Kodruta: prodplanen visas först efter rätt kod */
   .pp-las { position: fixed; inset: 0; z-index: 1000; background: #f3f2f0; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
   .pp-las[hidden] { display: none; }
@@ -361,12 +388,17 @@
 </div>
 <main>
   <div id="overviewPage">
-    <div class="filter-bar" style="flex-direction:column;align-items:stretch;gap:8px;">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div class="filter-group"><span class="filter-label">Visa:</span><div class="filter-pills" id="overviewFilter"><button class="filter-pill active" onclick="setOverviewFilter('alla',this)">Alla</button><button class="filter-pill" onclick="setOverviewFilter('d2d',this)">D2D</button><button class="filter-pill" onclick="setOverviewFilter('tm',this)">TM</button></div></div></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div class="filter-group"><span class="filter-label">Projekt:</span><div class="project-selector" id="overviewProjectSelector"></div></div></div>
-    </div>
-    <div class="filter-bar month-bar" style="border-top:none;"><div class="filter-group"><button class="nav-btn" onclick="changeMonth(-1)">◀</button><select id="monthSel" onchange="renderCurrent()"><option value="0">Januari</option><option value="1">Februari</option><option value="2">Mars</option><option value="3">April</option><option value="4">Maj</option><option value="5">Juni</option><option value="6">Juli</option><option value="7">Augusti</option><option value="8">September</option><option value="9">Oktober</option><option value="10">November</option><option value="11">December</option></select><select id="yearSel" onchange="renderCurrent()"><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option></select><button class="nav-btn" onclick="changeMonth(1)">▶</button></div></div>
-    <div class="page-section"><div class="page-title">Översikt</div><div class="page-sub" id="overviewSub"></div><div id="overviewSummaryCard"></div><div id="overviewGrid" class="compare-grid" style="margin-top:14px;"></div></div>
+    <div class="filter-bar"><div class="filter-group" style="flex-wrap:wrap;"><span class="filter-label">Period:</span>
+      <div class="filter-pills" id="ovPerioder" role="group" aria-label="Period i graferna">
+        <button type="button" class="filter-pill" data-op="manad" aria-pressed="false" onclick="ovSattPeriod('manad')">Denna månad</button>
+        <button type="button" class="filter-pill" data-op="forra" aria-pressed="false" onclick="ovSattPeriod('forra')">Förra månaden</button>
+        <button type="button" class="filter-pill" data-op="3m" aria-pressed="false" onclick="ovSattPeriod('3m')" title="Den här månaden och de två före">3 månader</button>
+        <button type="button" class="filter-pill" data-op="6m" aria-pressed="false" onclick="ovSattPeriod('6m')" title="Den här månaden och de fem före">Halvår</button>
+        <button type="button" class="filter-pill" data-op="ar" aria-pressed="false" onclick="ovSattPeriod('ar')" title="Året vi är i, från januari till i dag">År</button>
+        <button type="button" class="filter-pill" data-op="egen" aria-pressed="false" onclick="ovSattPeriod('egen')">Välj period</button></div>
+      <span class="tm-trend-egen" id="ovEgen" hidden><label>Från <input type="date" class="sp-date" id="ovFran" onchange="ovSattEgen()"></label><label>Till <input type="date" class="sp-date" id="ovTill" onchange="ovSattEgen()"></label></span></div></div>
+    <div class="filter-bar month-bar" style="border-top:none;display:none;" aria-hidden="true"><div class="filter-group"><button class="nav-btn" onclick="changeMonth(-1)">◀</button><select id="monthSel" onchange="renderCurrent()"><option value="0">Januari</option><option value="1">Februari</option><option value="2">Mars</option><option value="3">April</option><option value="4">Maj</option><option value="5">Juni</option><option value="6">Juli</option><option value="7">Augusti</option><option value="8">September</option><option value="9">Oktober</option><option value="10">November</option><option value="11">December</option></select><select id="yearSel" onchange="renderCurrent()"><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option></select><button class="nav-btn" onclick="changeMonth(1)">▶</button></div></div>
+    <div class="page-section"><div class="page-title">Översikt</div><div class="page-sub" id="overviewSub"></div><div id="ovGrupper"></div></div>
   </div>
   <div id="dailyPage" style="display:none;">
     <div class="filter-bar" style="flex-direction:column;align-items:stretch;gap:8px;">
@@ -416,7 +448,7 @@
   </div>
   <div id="sellerPage" style="display:none;">
     <div class="filter-bar" style="flex-direction:column;align-items:stretch;gap:8px;">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div class="filter-group"><span class="filter-label">Visa:</span><div class="filter-pills" id="spGroupFilter"><button class="filter-pill active" onclick="spSetGroup('alla',this)">Alla</button><button class="filter-pill" onclick="spSetGroup('d2d',this)">D2D</button><button class="filter-pill" onclick="spSetGroup('tm',this)">TM</button></div></div></div>
+      <div id="spGroupRad" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div class="filter-group"><span class="filter-label">Visa:</span><div class="filter-pills" id="spGroupFilter"><button class="filter-pill active" onclick="spSetGroup('alla',this)">Alla</button><button class="filter-pill" onclick="spSetGroup('d2d',this)">D2D</button><button class="filter-pill" onclick="spSetGroup('tm',this)">TM</button></div></div></div>
       <div id="spProjRow" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;"><div class="filter-group"><span class="filter-label">Projekt:</span><div class="project-selector" id="spProjectSelector"></div></div></div>
       <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
         <div class="filter-group"><span class="filter-label">Säljare:</span><input id="spSearch" class="sp-input" type="search" placeholder="Sök på namn" oninput="renderSellerPage()"></div><div class="filter-group"><span class="filter-label">Datum:</span><input id="spFrom" class="sp-date" type="date" onchange="svDatumAndrat(this)" aria-label="Från datum"><span style="color:#999;">–</span><input id="spTo" class="sp-date" type="date" onchange="svDatumAndrat(this)" aria-label="Till datum"><button class="btn" id="spDateReset" style="display:none;font-size:11px;padding:4px 10px;" onclick="spResetDates()">Hela månaden</button></div><div class="filter-group"><span class="filter-label">Period:</span><div class="filter-pills sv-veckor" id="svVeckor"></div></div>
@@ -426,6 +458,7 @@
     <div class="page-section">
       <div class="sv-titelrad"><div class="page-title">Säljare</div><div class="filter-pills" id="svVyval" role="group" aria-label="Visa försäljning eller effektivitet" hidden></div></div>
       <div class="page-sub" id="spSub"></div>
+      <div class="sv-tm-not" id="svTmNot" role="note" hidden>Från och med januari 2027 visas bara D2D-projektens försäljning per säljare. TM finns kvar på projektnivå i Daglig uppföljning och Översikt.</div>
       <div id="svApp"></div>
     </div>
   </div>
@@ -583,44 +616,124 @@ function afterSelectionChange(){
 }
 
 /* === PAGE SWITCHING === */
-function switchPage(pg,keep){if(pg!==currentPage&&!keep&&['seller','team'].indexOf(pg)<0&&['seller','team'].indexOf(currentPage)<0)carrySelection(pg);currentPage=pg;document.querySelectorAll('.main-nav-tab').forEach(function(t){t.classList.remove('active')});document.querySelectorAll('.main-nav-tab').forEach(function(t){if((pg==='overview'&&t.textContent.indexOf('Översikt')>=0)||(pg==='daily'&&t.textContent.indexOf('Daglig')>=0)||(pg==='seller'&&t.textContent.indexOf('Säljare')>=0)||(pg==='team'&&t.textContent.indexOf('Team')>=0))t.classList.add('active')});document.getElementById('overviewPage').style.display=pg==='overview'?'':'none';document.getElementById('dailyPage').style.display=pg==='daily'?'':'none';var spg=document.getElementById('sellerPage');if(spg)spg.style.display=pg==='seller'?'':'none';var tpg=document.getElementById('teamPage');if(tpg)tpg.style.display=pg==='team'?'':'none';renderCurrent()}
+function switchPage(pg,keep){currentPage=pg;document.querySelectorAll('.main-nav-tab').forEach(function(t){t.classList.remove('active')});document.querySelectorAll('.main-nav-tab').forEach(function(t){if((pg==='overview'&&t.textContent.indexOf('Översikt')>=0)||(pg==='daily'&&t.textContent.indexOf('Daglig')>=0)||(pg==='seller'&&t.textContent.indexOf('Säljare')>=0)||(pg==='team'&&t.textContent.indexOf('Team')>=0))t.classList.add('active')});document.getElementById('overviewPage').style.display=pg==='overview'?'':'none';document.getElementById('dailyPage').style.display=pg==='daily'?'':'none';var spg=document.getElementById('sellerPage');if(spg)spg.style.display=pg==='seller'?'':'none';var tpg=document.getElementById('teamPage');if(tpg)tpg.style.display=pg==='team'?'':'none';renderCurrent()}
 function switchToDaily(proj){var g=GROUP_D2D.indexOf(proj)>=0?'d2d':'tm';dailyGroup=g;dailyProject=new Set([proj]);document.querySelectorAll('#dailyGroupFilter .filter-pill').forEach(function(p){p.classList.toggle('active',p.textContent.toLowerCase()===g)});buildProjectChips();updateDailyTabs();switchPage('daily',true)}
 function renderCurrent(){refreshProjectLists();if(currentPage==='overview')renderOverview();else if(currentPage==='seller')renderSellerPage();else if(currentPage==='team')renderTeamPage();else renderDaily()}
 function setOverviewFilter(f,el){overviewFilter=f;overviewProject=null;document.querySelectorAll('#overviewFilter .filter-pill').forEach(function(p){p.classList.remove('active')});el.classList.add('active');buildOverviewProjectChips();renderOverview()}
-function buildOverviewProjectChips(){var ps=visibleProjects(groupList(overviewFilter));var sel=document.getElementById('overviewProjectSelector');var html='<button class="proj-chip '+(overviewProject===null?'active':'')+'" onclick="selectOverviewProject(\'alla\',this,event)">Alla</button>';ps.forEach(function(p){html+='<button class="proj-chip '+((overviewProject instanceof Set&&overviewProject.has(p))?'active':'')+'" onclick="selectOverviewProject(\''+p+'\',this,event)">'+PROJECT_META[p].name+'</button>'});html+='<button class="proj-chip multi-toggle'+(multiSelectMode?' active':'')+'" onclick="toggleMultiSelect()" title="När Välj flera är på läggs varje klickat projekt till eller tas bort">Välj flera</button>';sel.innerHTML=html}
+function buildOverviewProjectChips(){var ps=visibleProjects(groupList(overviewFilter));var sel=document.getElementById('overviewProjectSelector');if(!sel)return;var html='<button class="proj-chip '+(overviewProject===null?'active':'')+'" onclick="selectOverviewProject(\'alla\',this,event)">Alla</button>';ps.forEach(function(p){html+='<button class="proj-chip '+((overviewProject instanceof Set&&overviewProject.has(p))?'active':'')+'" onclick="selectOverviewProject(\''+p+'\',this,event)">'+PROJECT_META[p].name+'</button>'});html+='<button class="proj-chip multi-toggle'+(multiSelectMode?' active':'')+'" onclick="toggleMultiSelect()" title="När Välj flera är på läggs varje klickat projekt till eller tas bort">Välj flera</button>';sel.innerHTML=html}
 function selectOverviewProject(p,el,ev){if(p==='alla')overviewProject=null;else if(multiSelectMode||(ev&&(ev.ctrlKey||ev.metaKey))){if(overviewProject===null)overviewProject=new Set();if(overviewProject.has(p))overviewProject.delete(p);else overviewProject.add(p);if(overviewProject.size===0)overviewProject=null}else{if(overviewProject instanceof Set&&overviewProject.size===1&&overviewProject.has(p))overviewProject=null;else overviewProject=new Set([p])}document.querySelectorAll('#overviewProjectSelector .proj-chip').forEach(function(c){var val=c.textContent;if(val==='Alla')c.classList.toggle('active',overviewProject===null);else{var pr=Object.entries(PROJECT_META).find(function(e){return e[1].name===val});if(pr)c.classList.toggle('active',overviewProject instanceof Set&&overviewProject.has(pr[0]))}});renderOverview()}
 
 /* === OVERVIEW === */
-function renderOverview(){
-  var m=getMonth(),y=getYear();document.getElementById('overviewSub').textContent=MONTHS_SV[m]+' '+y;
-  var projects=visibleProjects(groupList(overviewFilter));
-  var cP=overviewProject instanceof Set?[...overviewProject]:projects;
-  var MC='#999',sTP=0,sMP=0,sTM=0,sMM=0,sTT=0,sWD=0,sMS=0,sMSC=0;
-  var days=new Date(y,m+1,0).getDate(),sL=0;
-  for(var i=1;i<=days;i++){if(new Date(y,m,i).getDay()%6!==0)sL++}
-  var aSU=[],aSM=[];for(var i2=0;i2<sL;i2++){aSU.push(0);aSM.push(0)}
-  cP.forEach(function(proj){var pd=getProjectData(proj),uR=Object.values(pd.uData).map(function(r){return normalizeRow(r,'utfall')}),mR=Object.values(pd.mData),mN=mR.map(function(r){return normalizeRow(r,'mal')});sTP+=uR.reduce(function(s,r){var v=findVal(r,'Produkt')??0;return s+(typeof v==='number'?v:0)},0);sMP+=mR.reduce(function(s,r){return s+getProjectMalProd(proj,r)},0);sTM+=uR.reduce(function(s,r){var v=findVal(r,'Antal Mansdagar')??0;return s+(typeof v==='number'?v:0)},0);sMM+=mN.reduce(function(s,r){var v=findVal(r,'Mål säljare')??0;return s+(typeof v==='number'?v:0)},0);sTT+=uR.reduce(function(s,r){var v=findVal(r,'Timmar')??0;return s+(typeof v==='number'?v:0)},0);    sWD=Math.max(sWD,uR.filter(function(r){return hasRealUtfall(r)}).length);mN.forEach(function(r){var v=findVal(r,'Mål snitt')??0;if(typeof v==='number'&&v>0){sMS+=v;sMSC++}});var si=0;for(var i3=1;i3<=days;i3++){if(new Date(y,m,i3).getDay()%6===0)continue;var dk=toDateKey(y,m,i3),ur=normalizeRow(pd.uData[dk]||{},'utfall');aSU[si]+=(findVal(ur,'Produkt')??0);aSM[si]+=getProjectMalProd(proj,pd.mData[dk]||{});si++}});
-  var sMDT=0;if(sMM>0){cP.forEach(function(proj){var mn=Object.values(getProjectData(proj).mData).map(function(r){return normalizeRow(r,'mal')}),dc=mn.filter(function(r){return(findVal(r,'Mål säljare')??0)>0}).length;sMDT=Math.max(sMDT,dc)})}
-  var sPP=sMP>0?Math.round(sTP/sMP*100):0,sOT=isOnTrack(sTP,sMP,sWD,sMDT);
-  var sAP=sWD>0?fmt1(sTP/sWD):0,sMAS=sMSC>0?fmt1(sMS/sMSC):0,sSPT=sTT>0?fmt1(sTP/sTT):0,sAS=sWD>0?fmt1(sTM/sWD):0;
-  var tH='',now=new Date(),isCM=(m===now.getMonth()&&y===now.getFullYear());
-  if(isCM&&sWD>0&&sMP>0&&sMDT>0){var avgPD=sTP/sWD,proj2=Math.round(avgPD*sMDT);tH='<div style="font-size:11px;margin-top:4px;"><span style="color:#1a1a1a;font-weight:600;">'+(proj2>=sMP?'▲':'▼')+' Taktar mot: '+proj2+' produkter</span></div>'}
-  var fL;if(overviewProject instanceof Set&&overviewProject.size>0)fL=[...overviewProject].map(function(p){return PROJECT_META[p]?PROJECT_META[p].name:p}).join(' + ');else if(overviewFilter==='d2d')fL='D2D';else if(overviewFilter==='tm')fL='TM';else fL='Alla projekt';
-  var sR=(sMP>0&&sMDT>0&&sWD>0)?sTP/(sMP*sWD/sMDT):null,allMdO=cP.every(function(p){return !SNITT_PER_TIMMAR[p]}),allTmO=cP.every(function(p){return SNITT_PER_TIMMAR[p]}),gS=goalSnitt(cP,null),snLb=allMdO?'Snitt per mansdag':allTmO?'Snitt per timme':'Snitt',snV=allMdO?(sTM>0?fmt1(sTP/sTM):'—'):allTmO?(sTT>0?fmt1(sTP/sTT):'—'):'—',snMt2=(allMdO||allTmO)?'Mål: '+(gS>0?fmt2(gS):'—'):'D2D och TM har olika enheter',pdG=sMDT>0?fmt1(sMP/sMDT):0;
-  document.getElementById('overviewSummaryCard').innerHTML='<div class="summary-card"><div class="sc-block"><div class="sc-label">Produkter totalt</div><div class="sc-value">'+sTP+'</div><div class="sc-meta">Mål: '+(sMP>0?fmt1(sMP):'—')+'</div><div class="sc-badge '+badgeClass(sR)+'">'+(sMP>0?sPP+'% av mål':'Mål saknas')+'</div>'+tH+'</div><div class="sc-block"><div class="sc-label">Snitt per dag</div><div class="sc-value">'+sAP+'</div><div class="sc-meta">Mål per dag: '+(pdG>0?pdG:'—')+'</div></div><div class="sc-block"><div class="sc-label">'+snLb+'</div><div class="sc-value">'+snV+'</div><div class="sc-meta">'+snMt2+'</div></div><div class="sc-block"><div class="sc-label">Säljare per dag (snitt)</div><div class="sc-value">'+sAS+'</div><div class="sc-meta">Totalt '+sTM+' mansdagar</div></div><div class="sc-spark"><div class="sc-spark-label">'+fL+' – produkter per dag mot mål</div>'+buildDayChart(dailySeries(cP),{height:130,labels:true,legend:true})+'</div></div>';
-  if(overviewProject instanceof Set&&overviewProject.size===1){document.getElementById('overviewGrid').innerHTML='';return}
-  var sorted=cP.map(function(proj){var pd=getProjectData(proj),uR=Object.values(pd.uData).map(function(r){return normalizeRow(r,'utfall')}),mR=Object.values(pd.mData),tP=uR.reduce(function(s,r){var v=findVal(r,'Produkt')??0;return s+(typeof v==='number'?v:0)},0),mP2=mR.reduce(function(s,r){return s+getProjectMalProd(proj,r)},0);    return{proj:proj,tP:Math.round(tP),mP:fmt1(mP2),pct:mP2>0?Math.round(tP/mP2*100):0,hM:mP2>0,uD:pd.uData,mD:pd.mData,uR:uR,mR:mR,wD:uR.filter(function(r){return hasRealUtfall(r)}).length,mDy:mR.map(function(r){return normalizeRow(r,'mal')}).filter(function(r){return(findVal(r,'Mål säljare')??0)>0}).length}}).sort(function(a,b){return b.pct-a.pct});
-  var cards=sorted.map(function(it){var proj=it.proj,tP=it.tP,mP2=it.mP,pP=it.pct,hM=it.hM,uD=it.uD,mD=it.mD,uR=it.uR,mR=it.mR,oT=isOnTrack(tP,mP2,it.wD,it.mDy);var nm=PROJECT_META[proj]?PROJECT_META[proj].name:proj,uM=MANSDAG_PROJECTS[proj],mN=mR.map(function(r){return normalizeRow(r,'mal')});var tMd=uR.reduce(function(s,r){var v=findVal(r,'Antal Mansdagar')??0;return s+(typeof v==='number'?v:0)},0),mMd=mN.reduce(function(s,r){var v=findVal(r,'Mål säljare')??0;return s+(typeof v==='number'?v:0)},0);    var tTm=uR.reduce(function(s,r){var v=findVal(r,'Timmar')??findVal(r,'timmar')??0;return s+(typeof v==='number'?v:0)},0),mTm=mN.reduce(function(s,r){var v=findVal(r,'Mål timmar')??0;return s+(typeof v==='number'?v:0)},0);var spm=uM?(tMd>0?fmt1(tP/tMd):0):(tTm>0?fmt1(tP/tTm):0);var mSS=mN.reduce(function(s,r){var v=findVal(r,'Mål snitt')??0;return s+(typeof v==='number'?v:0)},0),mSD=mN.filter(function(r){return(findVal(r,'Mål snitt')??0)>0}).length,mSn=mSD>0?fmt1(mSS/mSD):0;var s2P=uM?(mMd>0?Math.round(tMd/mMd*100):0):(mTm>0?Math.round(tTm/mTm*100):0),sMP2=mSn>0?Math.round(spm/mSn*100):0;var s2L=uM?'Mansdagar':'Timmar',s2U=uM?tMd:fmt1(tTm),s2M=uM?mMd:fmt1(mTm),snL=uM?'Snitt per mansdag':'Snitt per timme';var s2OT=isOnTrack(s2U,s2M,it.wD,it.mDy),snOT=mSn>0?spm>=mSn:null;var tPc=tP,mPc=mP2,pPc=pP,UMc=uM,SNPc=sMP2,wDc=it.wD,mDyc=it.mDy;
-var paceF=(wDc>0&&mDyc>0)?wDc/mDyc:null,rT=(hM&&paceF)?tPc/(mPc*paceF):null,h2M=UMc?mMd>0:mTm>0,r2=(h2M&&paceF)?(UMc?tMd/(mMd*paceF):tTm/(mTm*paceF)):null,rS=mSn>0?spm/mSn:null;
-var bH=!hM?'<span class="compare-badge badge-neutral">Mål saknas</span>':'<span class="compare-badge '+badgeClass(rT)+'">'+pPc+'% av mål</span>';
-var pM=!hM?'<div class="compare-metric"><div class="compare-metric-label">Produkter <span>'+tPc+'</span></div><div style="font-size:11px;color:#999;margin-top:3px;">Mål saknas</div></div>':'<div class="compare-metric"><div class="compare-metric-label">Produkter <span>'+tPc+' / '+mPc+'</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+Math.min(pPc,100)+'%;background:'+levelColor(rT)+'"></div></div><div style="font-size:11px;color:#999;margin-top:3px;">'+pPc+'% av mål</div></div>';
-var s2Mt=!h2M?'<div class="compare-metric"><div class="compare-metric-label">'+s2L+' <span>'+s2U+'</span></div><div style="font-size:11px;color:#999;margin-top:3px;">Mål saknas</div></div>':'<div class="compare-metric"><div class="compare-metric-label">'+s2L+' <span>'+s2U+' / '+s2M+'</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+Math.min(s2P,100)+'%;background:'+levelColor(r2)+'"></div></div><div style="font-size:11px;color:#999;margin-top:3px;">'+s2P+'% av mål</div></div>';
-var snMt=mSn<=0?'<div class="compare-metric"><div class="compare-metric-label">'+snL+' <span>'+spm+'</span></div><div style="font-size:11px;color:#999;margin-top:3px;">Mål saknas</div></div>':'<div class="compare-metric"><div class="compare-metric-label">'+snL+' <span>'+spm+' / '+mSn+'</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+Math.min(SNPc,100)+'%;background:'+levelColor(rS)+'"></div></div><div style="font-size:11px;color:#999;margin-top:3px;">'+SNPc+'% av mål</div></div>';
-var spH='<div class="sparkline"><div class="sparkline-label">Produkter per dag'+(hM?' mot mål':'')+'</div>'+buildDayChart(dailySeries([proj]),{height:84})+'</div>';
-return'<div class="compare-card" onclick="switchToDaily(\''+proj+'\')"><div class="compare-card-header"><span class="compare-card-title">'+nm+'</span>'+bH+'</div>'+pM+s2Mt+snMt+spH+'</div>'}).join('');
-  document.getElementById('overviewGrid').innerHTML=cards;
-}
-
+/* === ÖVERSIKT: D2D och TM, andel av veckomålet vecka för vecka ===
+   Samma periodval som teamledarnas graf, men År (året vi är i) i stället för Alla månader.
+   Varje projekt har en fast färg. Veckans mål räknas till och med senaste dagen med data, så den pågående veckan är veckan hittills. */
+var OV_GRUPPER=[{k:'d2d',namn:'D2D',lista:GROUP_D2D},{k:'tm',namn:'TM',lista:GROUP_TM}];
+var OV_FARGER=['#c84a2f','#2563eb','#16a34a','#9333ea','#d97706','#0891b2','#db2777','#65a30d'];
+var ovVal=(function(){try{var x=JSON.parse(localStorage.getItem('prodplan_oversikt')||'null');if(x&&/^(manad|forra|3m|6m|ar|egen)$/.test(x.p))return{p:x.p,fran:x.fran||'',till:x.till||''}}catch(e){}return{p:'3m',fran:'',till:''}})();
+var ovFokus={},ovInfo={};
+function ovSpara(){try{localStorage.setItem('prodplan_oversikt',JSON.stringify(ovVal))}catch(e){}}
+function ovSattPeriod(p){ovVal.p=p;if(p==='egen'&&!(ovVal.fran&&ovVal.till)){var d=new Date();ovVal.fran=tmNyckel(new Date(d.getFullYear(),d.getMonth()-2,1));ovVal.till=tmNyckel(d)}ovSpara();renderOverview()}
+function ovSattEgen(){var f=document.getElementById('ovFran').value,t=document.getElementById('ovTill').value;if(!f||!t)return;if(f>t){var x=f;f=t;t=x}ovVal={p:'egen',fran:f,till:t};ovSpara();renderOverview()}
+function ovSattFokus(g,p){ovFokus[g]=ovFokus[g]===p?null:p;renderOverview()}
+function ovIntervall(){var d=new Date(),y=d.getFullYear(),m=d.getMonth(),F=function(n){return tmNyckel(new Date(y,m+n,1))},S=function(n){return tmNyckel(new Date(y,m+n+1,0))},p=ovVal.p;
+  if(p==='forra')return{fran:F(-1),till:S(-1)};if(p==='3m')return{fran:F(-2),till:S(0)};if(p==='6m')return{fran:F(-5),till:S(0)};
+  if(p==='ar')return{fran:y+'-01-01',till:y+'-12-31'};
+  if(p==='egen'&&ovVal.fran&&ovVal.till)return{fran:ovVal.fran,till:ovVal.till};
+  return{fran:F(0),till:S(0)}}
+function ovSenasteDag(){var s='';Object.keys(utfallData).forEach(function(k){var o=utfallData[k];Object.keys(o).forEach(function(dk){if(dk>s&&hasRealUtfall(o[dk]))s=dk})});return s}
+function ovDag(store,p,dk){var o=store[storeKey(p,+dk.slice(0,4),+dk.slice(5,7)-1)];return o?o[dk]:null}
+function ovVecka(p,v,senast){var prod=0,mal=0;for(var i=0;i<7;i++){var dk=tmPlus(v,i),u=ovDag(utfallData,p,dk),md=ovDag(malData,p,dk);
+    if(u){var x=findVal(normalizeRow(u,'utfall'),'Produkt');if(typeof x==='number')prod+=x}
+    if(md&&dk<=senast)mal+=getProjectMalProd(p,md)}
+  return{prod:prod,mal:mal}}
+/* Vad innevarande månad taktar mot, räknat som i Daglig uppföljning när alla gruppens projekt är valda */
+function ovTakt(projs){var d=new Date(),y=d.getFullYear(),m=d.getMonth(),tot=0,mal=0,dagar=new Set(),medU=new Set(),malDagar=0;
+  projs.forEach(function(p){var u=utfallData[storeKey(p,y,m)]||{},md=malData[storeKey(p,y,m)]||{};
+    Object.keys(u).forEach(function(dk){var x=findVal(normalizeRow(u[dk],'utfall'),'Produkt');if(typeof x==='number')tot+=x;if(hasRealUtfall(u[dk])){dagar.add(dk);if(md[dk]&&!isDayOff(md[dk]))medU.add(dk)}});
+    Object.keys(md).forEach(function(dk){mal+=getProjectMalProd(p,md[dk])});
+    var dc=Object.keys(md).filter(function(dk){var v=findVal(normalizeRow(md[dk],'mal'),'Mål säljare');return typeof v==='number'&&v>0}).length;if(dc>malDagar)malDagar=dc});
+  if(!dagar.size||mal<=0||!malDagar)return null;
+  return{takt:Math.round(tot+tot/dagar.size*Math.max(malDagar-medU.size,0)),mal:mal}}
+function ovNiva(r){var l=spLvl(r);return l?{k:'lv-'+l,t:{red:'Under målet',yellow:'Nära målet',green:'På målet',darkgreen:'Över målet'}[l]}:null}
+function renderOverview(){var el=document.getElementById('ovGrupper');if(!el)return;
+  document.querySelectorAll('#ovPerioder .filter-pill').forEach(function(b){var on=b.getAttribute('data-op')===ovVal.p;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+  var iv=ovIntervall(),eg=document.getElementById('ovEgen');if(eg)eg.hidden=ovVal.p!=='egen';
+  if(ovVal.p==='egen'){var ef=document.getElementById('ovFran'),et=document.getElementById('ovTill');if(ef)ef.value=iv.fran;if(et)et.value=iv.till}
+  var senast=ovSenasteDag(),veckor=tmVeckorMellan(iv.fran,iv.till);if(senast)while(veckor.length&&veckor[veckor.length-1]>senast)veckor.pop();
+  var G=OV_GRUPPER.map(function(g){return{g:g,serier:g.lista.map(function(p,j){return{p:p,namn:PROJECT_META[p]?PROJECT_META[p].name:p,farg:OV_FARGER[j%OV_FARGER.length],v:veckor.map(function(v){return ovVecka(p,v,senast)})}})}});
+  /* Veckor utan mål och resultat i början och slutet av perioden visas inte */
+  var har=function(i){return G.some(function(x){return x.serier.some(function(s){return s.v[i].mal>0||s.v[i].prod>0})})},a=0,b=veckor.length;
+  while(a<b&&!har(a))a++;while(b>a&&!har(b-1))b--;veckor=veckor.slice(a,b);G.forEach(function(x){x.serier.forEach(function(s){s.v=s.v.slice(a,b)})});
+  var manader=[];veckor.forEach(function(v){var mk=tmManadAv(v);if(manader.indexOf(mk)<0)manader.push(mk)});
+  var text=ovVal.p==='egen'?(iv.fran.slice(0,4)===iv.till.slice(0,4)?tmKort(iv.fran)+'–'+tmKort(iv.till)+' '+iv.till.slice(0,4):tmKort(iv.fran)+' '+iv.fran.slice(0,4)+'–'+tmKort(iv.till)+' '+iv.till.slice(0,4))
+    :manader.length?tmManadSpann(manader[0],manader[manader.length-1]):tmManadSpann(iv.fran.slice(0,7),iv.till.slice(0,7));
+  var sub=document.getElementById('overviewSub');if(sub)sub.textContent=text.charAt(0).toUpperCase()+text.slice(1)+' · andel av veckomålet, vecka för vecka';
+  var pagar=!!(veckor.length&&senast&&senast<tmPlus(veckor[veckor.length-1],6));
+  /* Grafens bredd följer skärmen, så att texten går att läsa även på telefonen */
+  var bw=(el.clientWidth||0)-34,W=bw>=300?Math.min(1120,Math.max(360,Math.round(bw))):1120;
+  el.innerHTML=G.map(function(x){return ovGrupp(x,veckor,manader,text,pagar,W)}).join('')
+    +(veckor.length?'<div class="sp-note">Andel av veckomålet vecka för vecka'+(pagar?', den senaste veckan hittills':'')+'. En vecka räknas till månaden där torsdagen ligger'+(veckor.length>14?', och månadskolumnerna är resultatet mot målet för veckorna i månaden':'')+'. Trenden är uppåt eller nedåt när trendlinjen ändras minst 10 procentenheter över perioden. Klicka på ett projekt ovanför grafen för att markera linjen, eller på namnet i tabellen för att öppna projektet i Daglig uppföljning.</div>':'')}
+function ovGrupp(G,veckor,manader,text,pagar,W){var g=G.g,f=ovFokus[g.k]||null;
+  var serier=G.serier.filter(function(s){return s.v.some(function(w){return w.mal>0||w.prod>0})});
+  var rubrik='<div class="ov-rubrik"><h2>'+g.namn+'</h2><span class="ov-antal">'+serier.length+' projekt</span></div>';
+  if(!veckor.length||!serier.length){delete ovInfo[g.k];return'<section class="sp-panel ov-grupp" aria-label="'+g.namn+'">'+rubrik+'<div class="sp-empty">Inga resultat för '+g.namn+' i '+spEsc(text)+' än.</div></section>'}
+  serier.forEach(function(s){s.pct=s.v.map(function(w){return w.mal>0?w.prod/w.mal*100:null});s.sp=0;s.sm=0;s.v.forEach(function(w){s.sp+=w.prod;s.sm+=w.mal});s.tot=s.sm>0?s.sp/s.sm:null;s.pil=tmTrendPil(s.pct);
+    s.man=manader.map(function(mk){var x=0,y=0;veckor.forEach(function(v,i){if(tmManadAv(v)===mk){x+=s.v[i].prod;y+=s.v[i].mal}});return y>0?x/y:null})});
+  if(f&&!serier.some(function(s){return s.p===f}))f=null;
+  /* Nyckeltal */
+  var sp=0,sm=0;serier.forEach(function(s){sp+=s.sp;sm+=s.sm});var r=sm>0?sp/sm:null,niva=ovNiva(r),medMal=serier.filter(function(s){return s.sm>0});
+  var kpi=function(et,va,meta){return'<div class="ov-kpi"><div class="ov-kpi-etikett">'+et+'</div><div class="ov-kpi-varde">'+va+'</div><div class="ov-kpi-meta">'+meta+'</div></div>'};
+  var nu=ppAktuellManad(),fjarde;
+  if(manader.indexOf(nu)>=0){var t=ovTakt(g.lista),mn=tmManadNamn(nu).toLowerCase();
+    fjarde=t?kpi('Taktar mot i '+mn,spN(t.takt),'Mål: '+spN(Math.round(t.mal))+' · '+(t.takt>=t.mal?'▲ över målet':'▼ under målet')):kpi('Taktar mot i '+mn,'—','Ingen data för '+mn+' än')}
+  else{var bi=-1,br=null;veckor.forEach(function(v,i){var x=0,y=0;serier.forEach(function(s){x+=s.v[i].prod;y+=s.v[i].mal});if(y>0&&(br==null||x/y>br)){br=x/y;bi=i}});
+    fjarde=bi<0?kpi('Bästa veckan','—',''):kpi('Bästa veckan','V'+tmVeckonr(veckor[bi]),spPct(br)+' av målet')}
+  var kpis='<div class="ov-kpis">'+kpi('Produkter',spN(sp),'Mål: '+(sm>0?spN(Math.round(sm)):'—'))
+    +kpi('Av målet',spPct(r),niva?'<span class="ov-badge '+niva.k+'">'+niva.t+'</span>':'Mål saknas')
+    +kpi('Projekt som når målet',medMal.filter(function(s){return s.tot>=1}).length+' av '+medMal.length,'')+fjarde+'</div>';
+  /* Grafen */
+  var n=veckor.length,flera=manader.length>1,H=flera?250:232,ml=44,mr=40,mt=flera?28:12,mb=28,iw=W-ml-mr,ih=H-mt-mb;
+  var X=function(i){return ml+(n<2?iw/2:i*iw/(n-1))};
+  var lo=null,hi=null;serier.forEach(function(s){s.pct.forEach(function(v){if(v!=null){if(lo==null||v<lo)lo=v;if(hi==null||v>hi)hi=v}})});if(lo==null){lo=100;hi=100}
+  var max=Math.max(120,Math.ceil((hi+2)/10)*10),min=Math.max(0,Math.min(80,Math.floor((lo-2)/10)*10)),sg=max-min>400?100:max-min>200?50:max-min>80?20:10;min=Math.floor(min/sg)*sg;max=Math.ceil(max/sg)*sg;
+  var Y=function(v){return mt+ih-(v-min)/(max-min)*ih},gg='';
+  for(var q=min;q<=max;q+=sg)gg+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+Y(q).toFixed(1)+'" y2="'+Y(q).toFixed(1)+'" stroke="#eeece8"/><text x="'+(ml-6)+'" y="'+(Y(q)+4).toFixed(1)+'" text-anchor="end" font-size="10" fill="#6b6b6b">'+q+' %</text>';
+  if(flera){var st=0;for(var i=1;i<=n;i++){if(i<n&&tmManadAv(veckor[i])===tmManadAv(veckor[i-1]))continue;
+    var x0=st===0?ml:(X(st-1)+X(st))/2,x1=i<n?(X(i-1)+X(i))/2:W-mr,mk=tmManadAv(veckor[st]),nm=x1-x0<70?tmManadNamn(mk,true):tmManadNamn(mk)+(manader[0].slice(0,4)!==manader[manader.length-1].slice(0,4)?' '+mk.slice(0,4):'');
+    if(st>0)gg+='<line x1="'+x0.toFixed(1)+'" x2="'+x0.toFixed(1)+'" y1="'+(mt-16)+'" y2="'+(mt+ih)+'" stroke="#d6d3cd" stroke-dasharray="3,3"/>';
+    gg+='<text x="'+(x0+(st>0?6:0)).toFixed(1)+'" y="'+(mt-8)+'" font-size="10.5" font-weight="600" fill="#6b6b6b">'+nm+'</text>';st=i}}
+  gg+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+Y(100).toFixed(1)+'" y2="'+Y(100).toFixed(1)+'" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="5,4"/><text x="'+(W-mr+10)+'" y="'+(Y(100)+4).toFixed(1)+'" font-size="10.5" font-weight="600" fill="#1a1a1a">Mål</text>';
+  var steg=Math.max(1,Math.ceil(n/Math.max(1,Math.floor(iw/42))));veckor.forEach(function(v,i){if(i%steg)return;gg+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="#555">V'+tmVeckonr(v)+'</text>'});
+  var ordn=serier.slice().reverse();if(f)ordn.sort(function(a,b){return(a.p===f)-(b.p===f)});
+  ordn.forEach(function(s){var op=f&&f!==s.p?0.15:1,sw=f===s.p?3.5:2,d='',pen=false,pts='';
+    s.pct.forEach(function(v,i){if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true;
+      if(n<=20){var w=s.v[i];pts+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(f===s.p?5:4)+'" fill="'+s.farg+'" stroke="#fff" stroke-width="1.5"><title>'+spEsc(s.namn)+', vecka '+tmVeckonr(veckor[i])+': '+Math.round(v)+' % av målet ('+spN(w.prod)+' av '+spN(Math.round(w.mal))+')</title></circle>'}});
+    gg+='<g opacity="'+op+'">'+(d?'<path d="'+d+'" fill="none" stroke="'+s.farg+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"/>':'')+pts+'</g>'});
+  gg+='<line class="ov-kors" x1="0" x2="0" y1="'+mt+'" y2="'+(mt+ih)+'" stroke="#1a1a1a" stroke-opacity="0.35" opacity="0"/>';
+  var stp=n<2?iw:iw/(n-1);veckor.forEach(function(v,i){gg+='<rect class="ov-traff" data-i="'+i+'" x="'+(X(i)-stp/2).toFixed(1)+'" y="0" width="'+stp.toFixed(1)+'" height="'+H+'" fill="transparent"/>'});
+  ovInfo[g.k]={W:W,X:veckor.map(function(v,i){return+X(i).toFixed(1)}),veckor:veckor,serier:serier,pagar:pagar};
+  var leg='<div class="tm-legend" role="group" aria-label="Markera ett projekt i grafen för '+g.namn+'">'+serier.map(function(s){return'<button type="button" aria-pressed="'+(f===s.p)+'" onclick="ovSattFokus(\''+g.k+'\',\''+s.p+'\')"><i style="background:'+s.farg+'"></i>'+spEsc(s.namn)+'</button>'}).join('')+'</div>';
+  var graf='<div class="ov-graf" id="ovGraf-'+g.k+'" onmousemove="ovHov(event,\''+g.k+'\')" onmouseleave="ovHov(null,\''+g.k+'\')"><svg class="ov-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Andel av veckomålet per projekt för '+g.namn+', vecka för vecka, '+spEsc(text)+'">'+gg+'</svg><div class="ov-tip" hidden></div></div>';
+  /* Tabellen: en kolumn per vecka (upp till 14 veckor, grupperade per månad), annars en kolumn per månad */
+  var perManad=n>14,totRubrik=manader.length===1?tmManadNamn(manader[0]):'Perioden',flerAr=manader[0].slice(0,4)!==manader[manader.length-1].slice(0,4);
+  var cell=function(r){var l=spLvl(r);return'<td class="'+(l?'lv-'+l:'')+'">'+spPct(r)+'</td>'};
+  var head=perManad?'<tr><th class="txt grupp" scope="col">Projekt</th>'+manader.map(function(mk){return'<th class="grupp" scope="col">'+tmManadNamn(mk,true)+(flerAr?' '+mk.slice(0,4):'')+'</th>'}).join('')+'<th class="grupp" scope="col">'+totRubrik+'</th><th class="txt grupp" scope="col">Trend</th></tr>'
+    :flera?'<tr><th class="txt grupp" rowspan="2" scope="col">Projekt</th>'+manader.map(function(mk){return'<th class="dag" scope="colgroup" colspan="'+veckor.filter(function(v){return tmManadAv(v)===mk}).length+'">'+tmManadNamn(mk)+(flerAr?' '+mk.slice(0,4):'')+'</th>'}).join('')+'<th class="grupp" rowspan="2" scope="col">'+totRubrik+'</th><th class="txt grupp" rowspan="2" scope="col">Trend</th></tr><tr>'+veckor.map(function(v){return'<th class="grupp" scope="col">V'+tmVeckonr(v)+'</th>'}).join('')+'</tr>'
+    :'<tr><th class="txt grupp" scope="col">Projekt</th>'+veckor.map(function(v){return'<th class="grupp" scope="col">V'+tmVeckonr(v)+'</th>'}).join('')+'<th class="grupp" scope="col">'+totRubrik+'</th><th class="txt grupp" scope="col">Trend</th></tr>';
+  var rader=serier.slice().sort(function(a,b){return(b.tot==null?-1:b.tot)-(a.tot==null?-1:a.tot)});
+  var tb='<div class="ov-tabell"><table class="sp-table tm-tabell"><thead>'+head+'</thead><tbody>'+rader.map(function(s){return'<tr><td class="txt"><i aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+s.farg+';margin-right:6px"></i><button type="button" class="ov-proj" onclick="switchToDaily(\''+s.p+'\')" title="Öppna i Daglig uppföljning">'+spEsc(s.namn)+'</button></td>'
+    +(perManad?s.man.map(cell).join(''):s.pct.map(function(v){return cell(v==null?null:v/100)}).join(''))
+    +'<td class="fet'+(spLvl(s.tot)?' lv-'+spLvl(s.tot):'')+'">'+spPct(s.tot)+'</td><td class="txt"><span class="'+s.pil.k+'" title="'+spEsc(s.pil.txt)+'">'+s.pil.t+'</span></td></tr>'}).join('')+'</tbody></table></div>';
+  return'<section class="sp-panel ov-grupp" aria-label="'+g.namn+'">'+rubrik+kpis+leg+graf+tb+'</section>'}
+/* Musen över grafen: en lodrät linje och veckans siffror för alla projekt */
+function ovHov(ev,g){var box=document.getElementById('ovGraf-'+g),I=ovInfo[g];if(!box||!I)return;var tip=box.querySelector('.ov-tip'),kors=box.querySelector('.ov-kors'),t=ev&&ev.target&&ev.target.closest?ev.target.closest('.ov-traff'):null;
+  if(!t){tip.hidden=true;if(kors)kors.setAttribute('opacity','0');return}
+  var i=+t.getAttribute('data-i'),x=I.X[i],v=I.veckor[i];if(kors){kors.setAttribute('x1',x);kors.setAttribute('x2',x);kors.setAttribute('opacity','1')}
+  var rader=I.serier.map(function(s){return{s:s,p:s.pct[i],w:s.v[i]}}).sort(function(a,b){return(b.p==null?-1:b.p)-(a.p==null?-1:a.p)});
+  tip.innerHTML='<div class="ov-tip-rubrik">Vecka '+tmVeckonr(v)+' · '+tmManadNamn(tmManadAv(v),true).toLowerCase()+(I.pagar&&i===I.veckor.length-1?' (hittills)':'')+'</div>'
+    +rader.map(function(r){return'<div class="ov-tip-rad"><i style="background:'+r.s.farg+'"></i><span>'+spEsc(r.s.namn)+'</span><b>'+(r.p==null?'–':Math.round(r.p)+' %')+'</b><em>'+(r.w.mal>0?spN(r.w.prod)+' av '+spN(Math.round(r.w.mal)):'')+'</em></div>'}).join('');
+  var fr=x/I.W;tip.style.left=(fr*100).toFixed(2)+'%';tip.style.transform=fr>0.6?'translateX(calc(-100% - 12px))':'translateX(12px)';tip.hidden=false}
+var ovRT=null;window.addEventListener('resize',function(){clearTimeout(ovRT);ovRT=setTimeout(function(){if(currentPage==='overview')renderOverview()},250)});
 /* === DAILY FILTERS === */
 function setDailyGroupFilter(g,el){dailyGroup=g;document.querySelectorAll('#dailyGroupFilter .filter-pill').forEach(function(p){p.classList.remove('active')});el.classList.add('active');dailyProject=new Set(visibleProjects(groupList(g)));buildProjectChips();updateDailyTabs();renderDaily()}
 function buildProjectChips(){var ps=visibleProjects(groupList(dailyGroup));var aA=ps.every(function(p){return dailyProject.has(p)});var sel=document.getElementById('dailyProjectSelector');var html='<button class="proj-chip '+(aA?'active':'')+'" onclick="selectDailyAll()">Alla</button>';ps.forEach(function(p){html+='<button class="proj-chip '+((!aA&&dailyProject.has(p))?'active':'')+'" onclick="selectDailyProject(\''+p+'\',this,event)">'+PROJECT_META[p].name+'</button>'});html+='<button class="proj-chip multi-toggle'+(multiSelectMode?' active':'')+'" onclick="toggleMultiSelect()" title="När Välj flera är på läggs varje klickat projekt till eller tas bort">Välj flera</button>';sel.innerHTML=html}
@@ -754,6 +867,9 @@ var individData=null,spSelected=null,spSortKey='prod',spSortDir=-1,spGroup='alla
 /* Grupp som i Översikt: prodplanens D2D- och TM-grupper. Okända projekt med samtalsdata räknas som TM. */
 /* Projekt utan egen flik i uträknaren som alltid är TM, oavsett samtal (MDU hör till Global Connect) */
 var SP_TM_NAMN=/^mdu\b/i;
+/* Från och med januari 2027 visas TM inte per säljare. Databasen lämnar inte ut raderna (supabase_8_dolj_tm.sql); det här är en extra spärr i vyn. */
+var SV_TM_DOLD_FRAN='2027-01';
+function svTmDold(mk){return mk>=SV_TM_DOLD_FRAN}
 function spGroupOf(n,rows){var id=spMapProject(n);if(id)return GROUP_D2D.indexOf(id)>=0?'d2d':'tm';if(SP_TM_NAMN.test(n))return'tm';return rows.some(function(r){return r.projekt===n&&r.samtal>0})?'tm':'d2d'}
 function spSetGroup(g,el){spGroup=g;spSelected=null;svOpen=null;document.querySelectorAll('#spGroupFilter .filter-pill').forEach(function(p){p.classList.toggle('active',p===el)});renderSellerPage()}
 function spEsc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -784,8 +900,9 @@ function spMinSec(h){if(!(h>0))return'—';var s=Math.round(h*3600);return Math.
 function spSelect(p,ev){if(p===null)spSelected=null;else{if(!spSelected)spSelected=new Set();if(spSelected.has(p))spSelected.delete(p);else spSelected.add(p);if(!spSelected.size)spSelected=null}svOpen=null;renderSellerPage()}
 function spSort(k){if(spSortKey===k)spSortDir=-spSortDir;else{spSortKey=k;spSortDir=(k==='namn'||k==='projekt')?1:-1}renderSellerPage()}
 function spChips(names){var el=document.getElementById('spProjectSelector'),row=document.getElementById('spProjRow');if(!el)return;
-  if(spGroup==='alla'||!names.length){if(row)row.style.display='none';el.innerHTML='';return}if(row)row.style.display='';
-  var g=spGroup==='tm'?'TM':'D2D',h='<button type="button" class="proj-chip'+(!spSelected?' active':'')+'" aria-pressed="'+(!spSelected)+'" onclick="spSelect(null,event)">Alla '+g+'-projekt</button>';
+  var gEff=svTmDold(spMonthKey())?'d2d':spGroup;
+  if(gEff==='alla'||!names.length){if(row)row.style.display='none';el.innerHTML='';return}if(row)row.style.display='';
+  var g=gEff==='tm'?'TM':'D2D',h='<button type="button" class="proj-chip'+(!spSelected?' active':'')+'" aria-pressed="'+(!spSelected)+'" onclick="spSelect(null,event)">Alla '+g+'-projekt</button>';
   names.forEach(function(n){var on=!!(spSelected&&spSelected.has(n));h+='<button type="button" class="proj-chip'+(on?' active':'')+'" aria-pressed="'+on+'" data-p="'+spEsc(n)+'" onclick="spSelect(this.dataset.p,event)">'+(on?'✓ ':'')+spEsc(n)+'</button>'});
   el.innerHTML=h+'<span class="sv-hint">Välj ett eller flera</span>'}
 function spLvl(r){if(typeof r!=='number'||!isFinite(r)||r<0)return null;var p=Math.round(r*100);return p<95?'red':p<100?'yellow':p<=110?'green':'darkgreen'}
@@ -879,7 +996,7 @@ function svEffRiktning(){svEffDir=-svEffDir;renderSellerPage()}
 function renderSellerPage(){
   var vv0=document.getElementById('svVyval');if(vv0)vv0.hidden=true;
   var ms=document.getElementById('monthSel3'),ys=document.getElementById('yearSel3');if(ms)ms.value=getMonth();if(ys)ys.value=getYear();
-  var mk=spMonthKey();ppSakerManad(mk);var fe=document.getElementById('spFrom'),te=document.getElementById('spTo'),mFirst=mk+'-01',mLast=mk+'-'+String(new Date(getYear(),getMonth()+1,0).getDate()).padStart(2,'0');
+  var mk=spMonthKey();ppSakerManad(mk);var tmDold=svTmDold(mk),gRad=document.getElementById('spGroupRad'),tmNot=document.getElementById('svTmNot');if(gRad)gRad.style.display=tmDold?'none':'flex';if(tmNot)tmNot.hidden=!tmDold;var fe=document.getElementById('spFrom'),te=document.getElementById('spTo'),mFirst=mk+'-01',mLast=mk+'-'+String(new Date(getYear(),getMonth()+1,0).getDate()).padStart(2,'0');
   if(spMonthShown!==mk){spMonthShown=mk;fe.value='';te.value='';svOpen=null}
   fe.removeAttribute('min');te.removeAttribute('min');fe.removeAttribute('max');te.removeAttribute('max');
   var dFrom=fe.value||mFirst,dTo=te.value||mLast;if(dFrom>dTo){var dT=dFrom;dFrom=dTo;dTo=dT}
@@ -889,11 +1006,12 @@ function renderSellerPage(){
   if(!D){spChips([]);sub.textContent='';
     app.innerHTML='<div class="sp-empty">'+(ppHamtar[mk]?'Hämtar '+MONTHS_SV[getMonth()].toLowerCase()+' '+getYear()+'…':'Ingen säljardata för '+MONTHS_SV[getMonth()]+' '+getYear()+'.')+'</div>';return}
   var rows=D.rows,meta=D.meta,names=[...new Set(rows.map(function(r){return r.projekt}))];
+  if(tmDold){names=names.filter(function(n){return spGroupOf(n,D.rows)!=='tm'});rows=rows.filter(function(r){return names.indexOf(r.projekt)>=0})}
   var ord=function(n){var id=spMapProject(n),i=id?ALL_PROJECTS.indexOf(id):-1;return i<0?999:i};
   names.sort(function(a,b){return ord(a)-ord(b)||a.localeCompare(b,'sv')});
-  if(spGroup!=='alla')names=names.filter(function(n){return spGroupOf(n,rows)===spGroup});
+  if(spGroup!=='alla'&&!tmDold)names=names.filter(function(n){return spGroupOf(n,rows)===spGroup});
   if(!names.length){spChips([]);sub.textContent='';
-    app.innerHTML='<div class="sp-empty">Inga '+(spGroup==='tm'?'TM':'D2D')+'-projekt med data för '+MONTHS_SV[getMonth()]+' '+getYear()+'.</div>';return}
+    app.innerHTML='<div class="sp-empty">Inga '+(spGroup==='tm'&&!tmDold?'TM':'D2D')+'-projekt med data för '+MONTHS_SV[getMonth()]+' '+getYear()+'.</div>';return}
   /* Projekt som visas ihop (Mobil och FMC): visningsnamn och vilka projekt de består av */
   var visa=[],bestar={};names.forEach(function(n){var g=SV_IHOP.filter(function(x){return x.delar.indexOf(n)>=0&&x.delar.filter(function(d){return names.indexOf(d)>=0}).length>1})[0],v=g?g.namn:n;
     if(!bestar[v]){bestar[v]=[];visa.push(v)}bestar[v].push(n)});
@@ -949,7 +1067,7 @@ function renderSellerPage(){
   valdaVisa.forEach(function(n){if(!arTM(n))return;var del=bestar[n],t={inl:0,vant:0,samt:0,samtal:0,telsvar:0,nej:0,bortfall:0,snitt_w:0,ja:0,beslut:0};
     rs.forEach(function(r){if(del.indexOf(r.projekt)<0)return;['inl','vant','samt','samtal','telsvar','nej','bortfall','snitt_w'].forEach(function(f){t[f]+=r[f]||0});var b=svBeslut(r);t.ja+=b.ja;t.beslut+=b.beslut});
     if(t.samtal>0)ET[n]=t});
-  var effProj=valdaVisa.filter(function(n){return ET[n]}),vv=document.getElementById('svVyval');
+  var effProj=tmDold?[]:valdaVisa.filter(function(n){return ET[n]}),vv=document.getElementById('svVyval');
   if(!effProj.length)svVy='forsaljning';
   if(vv){vv.hidden=!effProj.length;vv.innerHTML=[['forsaljning','Försäljning'],['effektivitet','Effektivitet']].map(function(o){var on=svVy===o[0];return'<button type="button" class="filter-pill'+(on?' active':'')+'" aria-pressed="'+on+'" onclick="svSattVy(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')}
   if(svVy==='effektivitet'){
