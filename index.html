@@ -627,7 +627,6 @@ function selectOverviewProject(p,el,ev){if(p==='alla')overviewProject=null;else 
 /* === ÖVERSIKT: D2D och TM, andel av veckomålet vecka för vecka ===
    Samma periodval som teamledarnas graf, men År (året vi är i) i stället för Alla månader.
    Varje projekt har en fast färg. Veckans mål räknas till och med senaste dagen med data, så den pågående veckan är veckan hittills. */
-var OV_GRUPPER=[{k:'d2d',namn:'D2D',lista:GROUP_D2D},{k:'tm',namn:'TM',lista:GROUP_TM}];
 var OV_FARGER=['#c84a2f','#2563eb','#16a34a','#9333ea','#d97706','#0891b2','#db2777','#65a30d'];
 var ovVal=(function(){try{var x=JSON.parse(localStorage.getItem('prodplan_oversikt')||'null');if(x&&/^(manad|forra|3m|6m|ar|egen)$/.test(x.p))return{p:x.p,fran:x.fran||'',till:x.till||''}}catch(e){}return{p:'3m',fran:'',till:''}})();
 var ovFokus={},ovInfo={};
@@ -642,10 +641,14 @@ function ovIntervall(){var d=new Date(),y=d.getFullYear(),m=d.getMonth(),F=funct
   return{fran:F(0),till:S(0)}}
 function ovSenasteDag(){var s='';Object.keys(utfallData).forEach(function(k){var o=utfallData[k];Object.keys(o).forEach(function(dk){if(dk>s&&hasRealUtfall(o[dk]))s=dk})});return s}
 function ovDag(store,p,dk){var o=store[storeKey(p,+dk.slice(0,4),+dk.slice(5,7)-1)];return o?o[dk]:null}
-function ovVecka(p,v,senast){var prod=0,mal=0;for(var i=0;i<7;i++){var dk=tmPlus(v,i),u=ovDag(utfallData,p,dk),md=ovDag(malData,p,dk);
-    if(u){var x=findVal(normalizeRow(u,'utfall'),'Produkt');if(typeof x==='number')prod+=x}
+/* Har projektet mål någon dag i månaden? Dagar i en månad utan mål räknas inte mot målet (t.ex. innan målfilen finns) */
+function ovHarMal(p,y,m){var o=malData[storeKey(p,y,m)];if(!o)return false;for(var k in o)if(getProjectMalProd(p,o[k])>0)return true;return false}
+/* Veckans produkter (alla, och de som räknas mot målet) och veckans mål till och med senaste dagen med data */
+function ovVecka(p,v,senast,tack){var prod=0,alla=0,mal=0;for(var i=0;i<7;i++){var dk=tmPlus(v,i),y=+dk.slice(0,4),m=+dk.slice(5,7)-1,ck=p+'_'+y+'_'+m,u=ovDag(utfallData,p,dk),md=ovDag(malData,p,dk);
+    if(tack[ck]===undefined)tack[ck]=ovHarMal(p,y,m);
+    if(u){var x=findVal(normalizeRow(u,'utfall'),'Produkt');if(typeof x==='number'){alla+=x;if(tack[ck])prod+=x}}
     if(md&&dk<=senast)mal+=getProjectMalProd(p,md)}
-  return{prod:prod,mal:mal}}
+  return{prod:prod,alla:alla,mal:mal}}
 /* Vad innevarande månad taktar mot, räknat som i Daglig uppföljning när alla gruppens projekt är valda */
 function ovTakt(projs){var d=new Date(),y=d.getFullYear(),m=d.getMonth(),tot=0,mal=0,dagar=new Set(),medU=new Set(),malDagar=0;
   projs.forEach(function(p){var u=utfallData[storeKey(p,y,m)]||{},md=malData[storeKey(p,y,m)]||{};
@@ -660,9 +663,11 @@ function renderOverview(){var el=document.getElementById('ovGrupper');if(!el)ret
   var iv=ovIntervall(),eg=document.getElementById('ovEgen');if(eg)eg.hidden=ovVal.p!=='egen';
   if(ovVal.p==='egen'){var ef=document.getElementById('ovFran'),et=document.getElementById('ovTill');if(ef)ef.value=iv.fran;if(et)et.value=iv.till}
   var senast=ovSenasteDag(),veckor=tmVeckorMellan(iv.fran,iv.till);if(senast)while(veckor.length&&veckor[veckor.length-1]>senast)veckor.pop();
-  var G=OV_GRUPPER.map(function(g){return{g:g,serier:g.lista.map(function(p,j){return{p:p,namn:PROJECT_META[p]?PROJECT_META[p].name:p,farg:OV_FARGER[j%OV_FARGER.length],v:veckor.map(function(v){return ovVecka(p,v,senast)})}})}});
+  /* Projektlistorna läses här och inte när sidan laddas: prodplanen bygger om dem utifrån flikarna i datan, och ett projekt vars flik har bytt namn får ett nytt id */
+  var GR=[{k:'d2d',namn:'D2D',lista:GROUP_D2D},{k:'tm',namn:'TM',lista:GROUP_TM}],tack={};
+  var G=GR.map(function(g){return{g:g,serier:g.lista.map(function(p,j){return{p:p,namn:PROJECT_META[p]?PROJECT_META[p].name:p,farg:OV_FARGER[j%OV_FARGER.length],v:veckor.map(function(v){return ovVecka(p,v,senast,tack)})}})}});
   /* Veckor utan mål och resultat i början och slutet av perioden visas inte */
-  var har=function(i){return G.some(function(x){return x.serier.some(function(s){return s.v[i].mal>0||s.v[i].prod>0})})},a=0,b=veckor.length;
+  var har=function(i){return G.some(function(x){return x.serier.some(function(s){return s.v[i].mal>0||s.v[i].alla>0})})},a=0,b=veckor.length;
   while(a<b&&!har(a))a++;while(b>a&&!har(b-1))b--;veckor=veckor.slice(a,b);G.forEach(function(x){x.serier.forEach(function(s){s.v=s.v.slice(a,b)})});
   var manader=[];veckor.forEach(function(v){var mk=tmManadAv(v);if(manader.indexOf(mk)<0)manader.push(mk)});
   var text=ovVal.p==='egen'?(iv.fran.slice(0,4)===iv.till.slice(0,4)?tmKort(iv.fran)+'–'+tmKort(iv.till)+' '+iv.till.slice(0,4):tmKort(iv.fran)+' '+iv.fran.slice(0,4)+'–'+tmKort(iv.till)+' '+iv.till.slice(0,4))
@@ -672,23 +677,23 @@ function renderOverview(){var el=document.getElementById('ovGrupper');if(!el)ret
   /* Grafens bredd följer skärmen, så att texten går att läsa även på telefonen */
   var bw=(el.clientWidth||0)-34,W=bw>=300?Math.min(1120,Math.max(360,Math.round(bw))):1120;
   el.innerHTML=G.map(function(x){return ovGrupp(x,veckor,manader,text,pagar,W)}).join('')
-    +(veckor.length?'<div class="sp-note">Andel av veckomålet vecka för vecka'+(pagar?', den senaste veckan hittills':'')+'. En vecka räknas till månaden där torsdagen ligger'+(veckor.length>14?', och månadskolumnerna är resultatet mot målet för veckorna i månaden':'')+'. Trenden är uppåt eller nedåt när trendlinjen ändras minst 10 procentenheter över perioden. Klicka på ett projekt ovanför grafen för att markera linjen, eller på namnet i tabellen för att öppna projektet i Daglig uppföljning.</div>':'')}
+    +(veckor.length?'<div class="sp-note">Andel av veckomålet vecka för vecka'+(pagar?', den senaste veckan hittills':'')+'. En vecka räknas till månaden där torsdagen ligger'+(veckor.length>14?', och månadskolumnerna är resultatet mot målet för veckorna i månaden':'')+'. Dagar i en månad där projektet saknar mål räknas inte mot målet. Trenden är uppåt eller nedåt när trendlinjen ändras minst 10 procentenheter över perioden. Klicka på ett projekt ovanför grafen för att markera linjen, eller på namnet i tabellen för att öppna projektet i Daglig uppföljning.</div>':'')}
 function ovGrupp(G,veckor,manader,text,pagar,W){var g=G.g,f=ovFokus[g.k]||null;
-  var serier=G.serier.filter(function(s){return s.v.some(function(w){return w.mal>0||w.prod>0})});
+  var serier=G.serier.filter(function(s){return s.v.some(function(w){return w.mal>0||w.alla>0})});
   var rubrik='<div class="ov-rubrik"><h2>'+g.namn+'</h2><span class="ov-antal">'+serier.length+' projekt</span></div>';
   if(!veckor.length||!serier.length){delete ovInfo[g.k];return'<section class="sp-panel ov-grupp" aria-label="'+g.namn+'">'+rubrik+'<div class="sp-empty">Inga resultat för '+g.namn+' i '+spEsc(text)+' än.</div></section>'}
-  serier.forEach(function(s){s.pct=s.v.map(function(w){return w.mal>0?w.prod/w.mal*100:null});s.sp=0;s.sm=0;s.v.forEach(function(w){s.sp+=w.prod;s.sm+=w.mal});s.tot=s.sm>0?s.sp/s.sm:null;s.pil=tmTrendPil(s.pct);
+  serier.forEach(function(s){s.pct=s.v.map(function(w){return w.mal>0?w.prod/w.mal*100:null});s.sp=0;s.sm=0;s.alla=0;s.v.forEach(function(w){s.sp+=w.prod;s.sm+=w.mal;s.alla+=w.alla});s.tot=s.sm>0?s.sp/s.sm:null;s.pil=tmTrendPil(s.pct);
     s.man=manader.map(function(mk){var x=0,y=0;veckor.forEach(function(v,i){if(tmManadAv(v)===mk){x+=s.v[i].prod;y+=s.v[i].mal}});return y>0?x/y:null})});
   if(f&&!serier.some(function(s){return s.p===f}))f=null;
   /* Nyckeltal */
-  var sp=0,sm=0;serier.forEach(function(s){sp+=s.sp;sm+=s.sm});var r=sm>0?sp/sm:null,niva=ovNiva(r),medMal=serier.filter(function(s){return s.sm>0});
+  var sp=0,sm=0,sa=0;serier.forEach(function(s){sp+=s.sp;sm+=s.sm;sa+=s.alla});var r=sm>0?sp/sm:null,niva=ovNiva(r),medMal=serier.filter(function(s){return s.sm>0});
   var kpi=function(et,va,meta){return'<div class="ov-kpi"><div class="ov-kpi-etikett">'+et+'</div><div class="ov-kpi-varde">'+va+'</div><div class="ov-kpi-meta">'+meta+'</div></div>'};
   var nu=ppAktuellManad(),fjarde;
   if(manader.indexOf(nu)>=0){var t=ovTakt(g.lista),mn=tmManadNamn(nu).toLowerCase();
     fjarde=t?kpi('Taktar mot i '+mn,spN(t.takt),'Mål: '+spN(Math.round(t.mal))+' · '+(t.takt>=t.mal?'▲ över målet':'▼ under målet')):kpi('Taktar mot i '+mn,'—','Ingen data för '+mn+' än')}
   else{var bi=-1,br=null;veckor.forEach(function(v,i){var x=0,y=0;serier.forEach(function(s){x+=s.v[i].prod;y+=s.v[i].mal});if(y>0&&(br==null||x/y>br)){br=x/y;bi=i}});
     fjarde=bi<0?kpi('Bästa veckan','—',''):kpi('Bästa veckan','V'+tmVeckonr(veckor[bi]),spPct(br)+' av målet')}
-  var kpis='<div class="ov-kpis">'+kpi('Produkter',spN(sp),'Mål: '+(sm>0?spN(Math.round(sm)):'—'))
+  var kpis='<div class="ov-kpis">'+kpi('Produkter',spN(sa),'Mål: '+(sm>0?spN(Math.round(sm)):'—')+(sa>sp?' · '+spN(sa-sp)+' utan mål':''))
     +kpi('Av målet',spPct(r),niva?'<span class="ov-badge '+niva.k+'">'+niva.t+'</span>':'Mål saknas')
     +kpi('Projekt som når målet',medMal.filter(function(s){return s.tot>=1}).length+' av '+medMal.length,'')+fjarde+'</div>';
   /* Grafen */
@@ -717,13 +722,13 @@ function ovGrupp(G,veckor,manader,text,pagar,W){var g=G.g,f=ovFokus[g.k]||null;
   /* Tabellen: en kolumn per vecka (upp till 14 veckor, grupperade per månad), annars en kolumn per månad */
   var perManad=n>14,totRubrik=manader.length===1?tmManadNamn(manader[0]):'Perioden',flerAr=manader[0].slice(0,4)!==manader[manader.length-1].slice(0,4);
   var cell=function(r){var l=spLvl(r);return'<td class="'+(l?'lv-'+l:'')+'">'+spPct(r)+'</td>'};
-  var head=perManad?'<tr><th class="txt grupp" scope="col">Projekt</th>'+manader.map(function(mk){return'<th class="grupp" scope="col">'+tmManadNamn(mk,true)+(flerAr?' '+mk.slice(0,4):'')+'</th>'}).join('')+'<th class="grupp" scope="col">'+totRubrik+'</th><th class="txt grupp" scope="col">Trend</th></tr>'
-    :flera?'<tr><th class="txt grupp" rowspan="2" scope="col">Projekt</th>'+manader.map(function(mk){return'<th class="dag" scope="colgroup" colspan="'+veckor.filter(function(v){return tmManadAv(v)===mk}).length+'">'+tmManadNamn(mk)+(flerAr?' '+mk.slice(0,4):'')+'</th>'}).join('')+'<th class="grupp" rowspan="2" scope="col">'+totRubrik+'</th><th class="txt grupp" rowspan="2" scope="col">Trend</th></tr><tr>'+veckor.map(function(v){return'<th class="grupp" scope="col">V'+tmVeckonr(v)+'</th>'}).join('')+'</tr>'
-    :'<tr><th class="txt grupp" scope="col">Projekt</th>'+veckor.map(function(v){return'<th class="grupp" scope="col">V'+tmVeckonr(v)+'</th>'}).join('')+'<th class="grupp" scope="col">'+totRubrik+'</th><th class="txt grupp" scope="col">Trend</th></tr>';
+  var head=perManad?'<tr><th class="txt grupp" scope="col">Projekt</th>'+manader.map(function(mk){return'<th class="grupp" scope="col">'+tmManadNamn(mk,true)+(flerAr?' '+mk.slice(0,4):'')+'</th>'}).join('')+'<th class="grupp" scope="col">Produkter</th><th class="grupp" scope="col">'+totRubrik+'</th><th class="txt grupp" scope="col">Trend</th></tr>'
+    :flera?'<tr><th class="txt grupp" rowspan="2" scope="col">Projekt</th>'+manader.map(function(mk){return'<th class="dag" scope="colgroup" colspan="'+veckor.filter(function(v){return tmManadAv(v)===mk}).length+'">'+tmManadNamn(mk)+(flerAr?' '+mk.slice(0,4):'')+'</th>'}).join('')+'<th class="grupp" rowspan="2" scope="col">Produkter</th><th class="grupp" rowspan="2" scope="col">'+totRubrik+'</th><th class="txt grupp" rowspan="2" scope="col">Trend</th></tr><tr>'+veckor.map(function(v){return'<th class="grupp" scope="col">V'+tmVeckonr(v)+'</th>'}).join('')+'</tr>'
+    :'<tr><th class="txt grupp" scope="col">Projekt</th>'+veckor.map(function(v){return'<th class="grupp" scope="col">V'+tmVeckonr(v)+'</th>'}).join('')+'<th class="grupp" scope="col">Produkter</th><th class="grupp" scope="col">'+totRubrik+'</th><th class="txt grupp" scope="col">Trend</th></tr>';
   var rader=serier.slice().sort(function(a,b){return(b.tot==null?-1:b.tot)-(a.tot==null?-1:a.tot)});
   var tb='<div class="ov-tabell"><table class="sp-table tm-tabell"><thead>'+head+'</thead><tbody>'+rader.map(function(s){return'<tr><td class="txt"><i aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+s.farg+';margin-right:6px"></i><button type="button" class="ov-proj" onclick="switchToDaily(\''+s.p+'\')" title="Öppna i Daglig uppföljning">'+spEsc(s.namn)+'</button></td>'
     +(perManad?s.man.map(cell).join(''):s.pct.map(function(v){return cell(v==null?null:v/100)}).join(''))
-    +'<td class="fet'+(spLvl(s.tot)?' lv-'+spLvl(s.tot):'')+'">'+spPct(s.tot)+'</td><td class="txt"><span class="'+s.pil.k+'" title="'+spEsc(s.pil.txt)+'">'+s.pil.t+'</span></td></tr>'}).join('')+'</tbody></table></div>';
+    +'<td>'+spN(s.alla)+'</td><td class="fet'+(spLvl(s.tot)?' lv-'+spLvl(s.tot):'')+'"'+(s.sm>0?'':' title="Mål saknas i perioden"')+'>'+spPct(s.tot)+'</td><td class="txt"><span class="'+s.pil.k+'" title="'+spEsc(s.pil.txt)+'">'+s.pil.t+'</span></td></tr>'}).join('')+'</tbody></table></div>';
   return'<section class="sp-panel ov-grupp" aria-label="'+g.namn+'">'+rubrik+kpis+leg+graf+tb+'</section>'}
 /* Musen över grafen: en lodrät linje och veckans siffror för alla projekt */
 function ovHov(ev,g){var box=document.getElementById('ovGraf-'+g),I=ovInfo[g];if(!box||!I)return;var tip=box.querySelector('.ov-tip'),kors=box.querySelector('.ov-kors'),t=ev&&ev.target&&ev.target.closest?ev.target.closest('.ov-traff'):null;
